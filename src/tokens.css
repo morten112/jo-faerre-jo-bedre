@@ -1,0 +1,59 @@
+:root {
+  color-scheme: dark;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-synthesis: none;
+  --bg: #101010;
+  --workspace: #191919be;
+  --navigation: #282828b8;
+  --glass: #292929f5;
+  --surface: #202020;
+  --panel-fill: #ffffff06;
+  --panel-edge: #ffffff06;
+  --card-fill: #ffffff0b;
+  --card-edge: #ffffff12;
+  --text: #f6f6f6;
+  --muted: #b3b3b3;
+  --border: #ffffff1f;
+  --edge: #ffffff38;
+  --accent: #f2f2f2;
+  --on-accent: #141414;
+  --green: #8bc7ac;
+  --red: #eba3a0;
+  --shadow: inset 0 1px 0 #ffffff0d, inset 1px 0 0 #ffffff05, 0 8px 26px #0004;
+  --frame-radius: 28px;
+  --panel-radius: 20px;
+  --card-radius: 16px;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #ededf0;
+  --workspace: #ffffff69;
+  --navigation: #ffffff94;
+  --glass: #fffffff5;
+  --surface: #fafafc;
+  --panel-fill: #ffffff85;
+  --panel-edge: #ffffffed;
+  --card-fill: #ffffffec;
+  --card-edge: #24283512;
+  --text: #202126;
+  --muted: #585b65;
+  --border: #24283121;
+  --edge: #ffffffeb;
+  --accent: #414349;
+  --on-accent: #fff;
+  --green: #14704d;
+  --red: #b02532;
+  --shadow: inset 0 1px 1px #fff, 0 16px 42px #23263310, 0 2px 5px #23263306;
+}
+@supports (corner-shape: superellipse(1.7)) {
+  :root {
+    --continuous: superellipse(1.7);
+    --frame-radius: 42px;
+    --panel-radius: 30px;
+    --card-radius: 24px;
+  }
+}
+@media (prefers-contrast: more) {
+  :root { --border: var(--muted); --panel-edge: var(--muted); --card-edge: var(--muted); }
+}

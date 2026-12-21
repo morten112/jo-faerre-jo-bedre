@@ -1,0 +1,8 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Jo færre jo bedre: Start", "type": "shell", "command": "npm.cmd run dev", "options": { "cwd": "${workspaceFolder}" }, "problemMatcher": [], "presentation": { "panel": "dedicated" } },
+    { "label": "Jo færre jo bedre: Test", "type": "shell", "command": "npm.cmd test", "options": { "cwd": "${workspaceFolder}" }, "problemMatcher": [] },
+    { "label": "Jo færre jo bedre: Build", "type": "shell", "command": "npm.cmd run build", "options": { "cwd": "${workspaceFolder}" }, "problemMatcher": [] }
+  ]
+}

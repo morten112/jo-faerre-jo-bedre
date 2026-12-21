@@ -1,0 +1,4939 @@
+<!doctype html>
+<html lang="da">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101010">
+    <meta name="description" content="To hold. 24 spørgsmål. Find de svar, som færrest andre tænker på.">
+    <title>Jo færre jo bedre · Quiz</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23252525'/%3E%3Cpath d='M18 18v28M32 26v20M46 34v12' stroke='white' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+    <style>
+:root {
+  color-scheme: dark;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-synthesis: none;
+  --bg: #101010;
+  --workspace: #191919be;
+  --navigation: #282828b8;
+  --glass: #292929f5;
+  --surface: #202020;
+  --panel-fill: #ffffff06;
+  --panel-edge: #ffffff06;
+  --card-fill: #ffffff0b;
+  --card-edge: #ffffff12;
+  --text: #f6f6f6;
+  --muted: #b3b3b3;
+  --border: #ffffff1f;
+  --edge: #ffffff38;
+  --accent: #f2f2f2;
+  --on-accent: #141414;
+  --green: #8bc7ac;
+  --red: #eba3a0;
+  --shadow: inset 0 1px 0 #ffffff0d, inset 1px 0 0 #ffffff05, 0 8px 26px #0004;
+  --frame-radius: 28px;
+  --panel-radius: 20px;
+  --card-radius: 16px;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #ededf0;
+  --workspace: #ffffff69;
+  --navigation: #ffffff94;
+  --glass: #fffffff5;
+  --surface: #fafafc;
+  --panel-fill: #ffffff85;
+  --panel-edge: #ffffffed;
+  --card-fill: #ffffffec;
+  --card-edge: #24283512;
+  --text: #202126;
+  --muted: #585b65;
+  --border: #24283121;
+  --edge: #ffffffeb;
+  --accent: #414349;
+  --on-accent: #fff;
+  --green: #14704d;
+  --red: #b02532;
+  --shadow: inset 0 1px 1px #fff, 0 16px 42px #23263310, 0 2px 5px #23263306;
+}
+@supports (corner-shape: superellipse(1.7)) {
+  :root {
+    --continuous: superellipse(1.7);
+    --frame-radius: 42px;
+    --panel-radius: 30px;
+    --card-radius: 24px;
+  }
+}
+@media (prefers-contrast: more) {
+  :root { --border: var(--muted); --panel-edge: var(--muted); --card-edge: var(--muted); }
+}
+
+
+* { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+body { margin: 0; color: var(--text); background: var(--bg); font-size: .875rem; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p { margin: 0; font-weight: inherit; }
+button, select, input { font: inherit; color: inherit; min-width: 0; }
+button, summary, select { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button { padding: 0; background: none; border: 0; transition: background .18s, color .18s, transform .18s, box-shadow .18s; }
+button:enabled:active { transform: scale(.97); }
+button:disabled, select:disabled { opacity: .46; cursor: default; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+svg { flex: none; width: 18px; height: 18px; vertical-align: middle; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* The menu and playing area scroll independently. */
+.shell {
+  --inset: clamp(10px, 10dvh - 58px, 20px);
+  --rail: 76px; --gap: 28px;
+  --spacing: clamp(8px, 4dvh - 20px, 20px);
+  --column-min: 200px;
+  padding: var(--inset); height: 100dvh;
+}
+.shell[data-expanded="true"] { --rail: 264px; }
+main, .sidebar, dialog {
+  background: var(--workspace);
+  border: 1px solid var(--border);
+  border-top-color: var(--edge);
+  border-radius: var(--frame-radius);
+  corner-shape: var(--continuous, round);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(26px);
+}
+main {
+  height: 100%; margin-left: calc(var(--rail) + var(--gap));
+  display: flex; flex-direction: column;
+  padding: clamp(12px, 2dvh, 24px) clamp(20px, 2vw, 40px);
+  transition: margin-left 420ms var(--ease);
+  overflow: auto; container-type: inline-size;
+}
+main > * { flex: none; }
+.sidebar {
+  position: fixed; inset: var(--inset) auto var(--inset) var(--inset); z-index: 3;
+  display: flex; flex-direction: column; width: var(--rail); padding: 14px 12px 12px;
+  background: var(--navigation); border-left-color: var(--edge);
+  backdrop-filter: blur(28px) saturate(115%);
+  transition: width 420ms var(--ease), transform 420ms var(--ease);
+}
+.brand-row { position: relative; flex: 0 0 65px; }
+.brand, .nav-item, .storage-state {
+  width: 100%; display: flex; align-items: center; gap: 12px; height: 42px;
+  padding: 0 15px; border-radius: 12px; color: var(--muted); overflow: hidden;
+  white-space: nowrap; corner-shape: var(--continuous, round);
+}
+.brand { padding: 0 12px; height: 48px; color: var(--text); font-size: 1.15rem; font-weight: 600; letter-spacing: -.055em; }
+.brand svg { width: 25px; height: 25px; stroke-width: 3.5; }
+.menu-toggle {
+  position: absolute; right: -33px; top: 4px; width: 40px; height: 40px; border-radius: 50%;
+  color: var(--on-accent); background: var(--accent); box-shadow: 0 3px 10px #0003;
+}
+.menu-toggle svg { transition: transform 420ms var(--ease); }
+[data-expanded="false"] .menu-toggle svg { transform: rotate(180deg); }
+.menu-scroll { overflow: auto; overflow-x: hidden; display: flex; flex-direction: column; flex: 1; }
+.menu-scroll > * { flex: none; }
+.sidebar span, .sidebar small, .progress { transition: opacity .16s .1s, visibility .16s .1s; }
+[data-expanded="false"] .sidebar :is(span, small, .progress) { visibility: hidden; opacity: 0; transition-delay: 0s; }
+nav { display: grid; gap: 4px; grid-template-columns: minmax(0, 1fr); }
+.nav-item svg { width: 20px; height: 20px; }
+.nav-item:focus-visible, .brand:focus-visible { outline-offset: -3px; }
+.nav-item small { font-size: .75rem; margin-left: auto; font-variant-numeric: tabular-nums; }
+.nav-item small svg { width: 16px; }
+.nav-item[aria-current] { color: var(--on-accent); font-weight: 600; background: var(--accent); box-shadow: 0 2px 8px #0002; }
+.nav-item[aria-current] small { font-weight: 400; }
+.nav-item:disabled { opacity: .8; }
+.progress { width: 206px; margin: 28px 15px 0; color: var(--muted); font-size: .8125rem; }
+.progress label { display: flex; justify-content: space-between; }
+progress { appearance: none; display: block; width: 100%; height: 4px; margin-top: 10px; background: var(--border); border: none; border-radius: 4px; overflow: hidden; }
+progress::-webkit-progress-bar { background: transparent; }
+progress::-webkit-progress-value { background: var(--accent); }
+progress::-moz-progress-bar { background: var(--accent); }
+.menu-bottom { margin-top: auto; padding-top: 20px; }
+.storage-state { margin-top: 10px; border-radius: 0; border-top: 1px solid var(--border); font-size: .75rem; }
+.storage-state svg { width: 20px; color: var(--green); }
+.storage-error, .storage-error svg { color: var(--red); }
+.scrim, .icon-button.mobile-menu { display: none; }
+
+.button, .icon-button, .duration {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 40px; padding: 9px 17px; line-height: 1.2; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--card-fill); font-weight: 500;
+}
+.icon-button, .duration { color: var(--muted); border-color: transparent; background: none; padding: 0 8px; }
+.icon-button { width: 40px; }
+.duration { font-size: .8125rem; font-weight: 400; }
+.button.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; box-shadow: 0 3px 8px #0002; }
+.button.primary:disabled { opacity: .55; box-shadow: none; }
+.button.danger, .wrong-button:hover:enabled { color: var(--red); }
+@media (hover: hover) {
+  :is(.brand, .nav-item:not([aria-current]), .icon-button, .duration, .button:not(.primary), .question-switch button:not([aria-current])):hover:enabled {
+    background: color-mix(in srgb, var(--text) 9%, transparent);
+  }
+  .primary:hover:enabled, .menu-toggle:hover { box-shadow: 0 2px 14px var(--border); filter: brightness(1.09); }
+}
+
+.page-header { margin-bottom: var(--spacing); }
+.toolbar, .breadcrumb, .game-footer, .footer-tools, .team-heading { display: flex; align-items: center; gap: 10px; }
+.breadcrumb { margin-right: auto; color: var(--muted); font-size: .8125rem; }
+.breadcrumb svg { width: 13px; }
+.question-switch { display: flex; padding: 3px; background: var(--card-fill); border: 1px solid var(--card-edge); border-radius: 999px; }
+.question-switch button { width: 38px; height: 32px; border-radius: 999px; color: var(--muted); font-size: .8125rem; }
+.question-switch .answered { color: var(--green); }
+.question-switch button[aria-current] { color: var(--on-accent); background: var(--accent); font-weight: 600; }
+.question-heading { margin-top: clamp(4px, 2dvh - 10px, 12px); }
+h1 { font-size: clamp(1.75rem, min(2.6vw, 4.5dvh), 2.625rem); line-height: 1.2; font-weight: 500; letter-spacing: -.045em; overflow-wrap: anywhere; outline: none; }
+.question-heading p { color: var(--muted); font-size: clamp(.9375rem, 1vw, 1.125rem); margin-top: 6px; text-wrap: pretty; }
+/* Both teams use the same reveal stage. */
+.game-board {
+  --board-gap: clamp(12px, 1.5cqw, 22px);
+  flex: 1 0 auto; display: grid; gap: var(--board-gap);
+  grid-template-columns: clamp(280px, 40%, 620px) minmax(0, 1fr);
+}
+.teams { display: grid; grid-template-rows: 1fr 1fr; gap: var(--board-gap); min-width: 0; }
+.team-card, .reveal-stage {
+  --tone: var(--text); --pad: clamp(14px, 1.5cqw, 20px);
+  display: flex; flex-direction: column; min-width: 0;
+  background: var(--panel-fill); border: 1px solid var(--panel-edge);
+  border-radius: var(--panel-radius); corner-shape: var(--continuous, round);
+}
+[data-theme="light"] :is(main, .sidebar) { border-color: var(--edge); }
+[data-theme="light"] :is(.team-card, .reveal-stage) { box-shadow: inset 0 1px 0 #fff, 0 4px 14px #191d2c08; }
+[data-theme="light"] :is(.button.primary, .menu-toggle):hover:enabled { background: #34363b; filter: none; }
+.team-heading, .stage-heading { min-height: clamp(40px, 5.5dvh, 54px); padding: 8px var(--pad); border-bottom: 1px solid var(--border); }
+.team-heading svg { color: var(--muted); width: 20px; height: 20px; }
+.team-heading h2 { font-size: 1rem; letter-spacing: -.01em; font-weight: 550; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.team-total { margin-left: auto; color: var(--muted); white-space: nowrap; font-size: .8125rem; }
+.team-total strong { color: var(--text); margin-left: 5px; font-size: .9375rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.team-result {
+  flex: 1; display: flex; justify-content: space-between; align-items: center;
+  padding: 8px var(--pad); gap: 10px; min-height: 52px;
+}
+.team-card.revealing { border-color: var(--edge); }
+.answer-label { font-size: clamp(.9375rem, 1.45cqw, 1.5rem); overflow-wrap: anywhere; line-height: 1.25; }
+.answer-score { flex: none; font-size: .875rem; white-space: nowrap; color: var(--tone); }
+.answer-score strong { font-size: clamp(1.75rem, min(4cqw, 5.8dvh), 4.5rem); letter-spacing: -.045em; font-weight: 550; line-height: 1; }
+.waiting .team-result { color: var(--muted); }
+.reveal-stage { text-align: center; }
+.stage-heading { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.stage-heading h2 { font-size: 1.05rem; font-weight: 550; letter-spacing: -.01em; }
+.stage-heading span { color: var(--muted); border-left: 1px solid var(--border); padding-left: 12px; }
+.stage-heading > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.score-column {
+  flex: 1 0 auto;
+  display: grid; grid-template-columns: minmax(38px, 1fr) 56% minmax(0, 1.65fr); align-items: center;
+  column-gap: 3%; margin: clamp(20px, 3dvh, 36px) var(--pad);
+  color: var(--muted); font-variant-numeric: tabular-nums; container-type: inline-size;
+}
+.column-scale { display: flex; flex-direction: column; justify-content: space-between; align-self: stretch; font-size: clamp(.8125rem, 2.5cqw, 1.125rem); line-height: 0; }
+.column-scale span { display: flex; align-items: center; justify-content: flex-end; gap: 7px; }
+.column-scale span::after { content: ''; width: 6px; height: 1px; background: currentColor; opacity: .55; }
+.column-lines {
+  display: flex; flex-direction: column-reverse; gap: 1px;
+  align-self: stretch; min-height: var(--column-min);
+  border-radius: 8px; overflow: hidden;
+}
+.column-lines i { flex: 1; background: color-mix(in srgb, var(--text) 12%, transparent); }
+/* Align the highlights across all lit lines, leaving the space above them unlit. */
+.column-lines i.lit {
+  background: linear-gradient(90deg,
+    #c39147, #ffeab3 6%, #fff8dc 16%, #e8bd72 24%, #b98336 28%,
+    #f6d891 33%, #fffbe3 43%, #fffef0 51%, #efd49a 65%,
+    #c49044 75%, #ffedb9 83%, #fff8ce 91%, #d29d50);
+  box-shadow: 0 1px 0 #b98943, 0 0 5px #ffda802b;
+}
+.column-lines i.lit:not(:has(+ .lit)) {
+  border-radius: 6px 6px 0 0 / 100% 100% 0 0;
+  box-shadow: 0 1px 0 #b98943, 0 -1px 7px #ffda8080;
+}
+.score-readout { font-size: clamp(.875rem, 3cqw, 1.25rem); }
+.score-readout strong { display: block; font-size: 13.5cqw; line-height: 1.15; font-weight: 550; letter-spacing: -.055em; color: var(--tone); }
+.waiting { --tone: var(--muted); }
+.correct { --tone: var(--green); }
+.wrong { --tone: var(--red); }
+.reveal-arrived .score-readout strong { animation: settle .5s var(--ease); }
+.team-controls { padding: 0 var(--pad) var(--pad); }
+.answer-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.answer-actions .button { padding-inline: 8px; }
+.game-footer { margin-top: var(--spacing); flex-wrap: wrap; }
+.footer-tools { margin-right: auto; gap: 2px; }
+.revealed-row { order: 1; flex-basis: 100%; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: 10px; font-size: .8125rem; }
+.revealed-row h2 { color: var(--muted); font-size: inherit; margin-right: 8px; }
+.answer-chip { display: inline-flex; align-items: center; gap: 10px; padding: 6px 12px; background: var(--card-fill); border: 1px solid var(--card-edge); border-radius: 12px; overflow-wrap: anywhere; }
+.answer-chip b { font-weight: 600; color: var(--green); }
+
+input, select {
+  display: block; width: 100%; padding: 10px 13px; min-height: 42px; font-size: .875rem;
+  border-radius: 12px; border: 1px solid var(--border); background-color: var(--surface);
+  color: var(--text); box-shadow: inset 0 1px #ffffff08; text-overflow: ellipsis;
+  transition: border-color .18s, box-shadow .18s;
+}
+select:enabled:hover, input:hover { border-color: var(--muted); }
+@supports (appearance: base-select) and selector(select::picker(select)) {
+  select, select::picker(select) { appearance: base-select; }
+  select { display: flex; align-items: center; gap: 12px; white-space: nowrap; overflow: hidden; }
+  select::picker-icon {
+    content: ''; flex: none; width: 7px; height: 7px; border: solid var(--muted); border-width: 0 1.6px 1.6px 0;
+    transform: translateY(-2px) rotate(45deg); transition: transform .2s;
+  }
+  select:open::picker-icon { transform: translateY(2px) rotate(225deg); }
+  select::picker(select) {
+    margin-block: 6px; min-inline-size: min(calc(100vw - 24px), anchor-size(width));
+    max-inline-size: min(calc(100vw - 24px), max(340px, anchor-size(width)));
+    max-block-size: min(340px, 46dvh); padding: 5px; overflow: auto; overscroll-behavior: contain;
+    color: var(--text); border: 1px solid var(--border); border-radius: var(--card-radius);
+    corner-shape: var(--continuous, round); background: var(--glass); box-shadow: var(--shadow);
+  }
+  select option { padding: 9px 12px; border-radius: 12px; white-space: normal; overflow-wrap: anywhere; }
+  select option:is(:hover, :focus, :checked) { background: color-mix(in srgb, var(--text) 10%, transparent); }
+}
+dialog {
+  width: min(530px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 40px);
+  color: var(--text); background: var(--glass); padding: 28px; overscroll-behavior: contain;
+}
+dialog[open] { animation: enter .28s var(--ease); }
+dialog::backdrop { background: #080a0e65; backdrop-filter: blur(5px); }
+dialog.wide-dialog { width: min(820px, calc(100vw - 24px)); }
+.dialog-heading, .settings-danger, .scoreboard-round h3 { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.dialog-heading h2 { font-size: 1.5rem; font-weight: 500; letter-spacing: -.04em; overflow-wrap: anywhere; }
+.dialog-heading button, .settings-danger button { flex-shrink: 0; }
+.dialog-description, .rules-steps p, .party-rules { color: var(--muted); line-height: 1.6; }
+.dialog-description { margin: 8px 0 24px; }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+.name-inputs, .scoreboard-summary, .final-scores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.name-inputs { margin-block: 18px; }
+.name-inputs input, .field-label + select, .field-hint { margin-top: 8px; }
+.field-hint, .source-note, .settings-danger p { color: var(--muted); font-size: .8125rem; line-height: 1.6; }
+.settings-danger, .party-rules { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
+.rules-steps, .scoreboard-rounds { display: grid; gap: 22px; }
+.rules-steps > div { display: flex; gap: 16px; }
+.rules-steps strong { display: block; color: var(--text); font-weight: 550; margin-bottom: 4px; }
+.source-note { margin-top: 16px; }
+.scoreboard-summary { margin-bottom: 25px; }
+.scoreboard-summary > div, .final-scores > div {
+  padding: 16px; background: var(--card-fill); border: 1px solid var(--card-edge);
+  border-radius: var(--card-radius); corner-shape: var(--continuous, round);
+  text-align: center; color: var(--muted); overflow-wrap: anywhere;
+}
+.scoreboard-summary strong, .final-scores strong { display: block; color: var(--text); font-size: 2rem; font-weight: 500; }
+.scoreboard-round h3 { font-weight: 600; margin-bottom: 8px; }
+.scoreboard-round h3 span { font-size: .8125rem; color: var(--muted); font-weight: 400; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .875rem; }
+th, td { padding: 8px; text-align: right; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; font-weight: 400; }
+th:first-child { text-align: left; width: 60%; }
+thead th, .question-index { color: var(--muted); font-size: .8125rem; }
+.question-index { display: inline-block; width: 28px; }
+td input { width: min(75px, 100%); margin-left: auto; text-align: center; padding: 6px; min-height: 36px; }
+tfoot th, tfoot td { font-weight: 600; border: 0; }
+.winner-icon { color: var(--green); text-align: center; margin: 24px 0; }
+.winner-icon svg { width: 56px; height: 56px; }
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 14px); z-index: 4;
+  background: var(--glass); border: 1px solid var(--border); border-radius: var(--card-radius);
+  corner-shape: var(--continuous, round); padding: 12px 20px; box-shadow: var(--shadow);
+  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; text-align: center;
+}
+.toast.visible { opacity: 1; transform: translate(-50%, 0); }
+@keyframes enter { from { opacity: 0; transform: translateY(10px) scale(.99); } }
+@keyframes settle { 0% { transform: scale(.95); } 45% { transform: scale(1.05); } }
+
+@media (max-height: 800px) {
+  .brand-row { flex-basis: 55px; }
+  nav { gap: 2px; }
+  .nav-item { height: 36px; }
+  .question-heading p { margin-top: 4px; }
+  .answer-actions { margin-top: 8px; }
+  .progress { margin-top: 16px; }
+  .menu-bottom { padding-top: 10px; }
+}
+@media (resolution < 1dppx) {
+  .shell { --column-min: 230px; }
+}
+@media (max-height: 730px) {
+  .team-result { padding-block: 4px; min-height: 40px; }
+  .team-controls { padding-bottom: 10px; }
+  .team-controls :is(select, .button) { min-height: 36px; padding-block: 6px; }
+  .team-heading, .stage-heading { min-height: 38px; padding-block: 6px; }
+}
+@media (max-width: 760px) {
+  .shell { --inset: 10px; }
+  .sidebar { max-width: calc(100vw - 42px); }
+  .shell[data-expanded="false"] .sidebar { transform: translateX(-120px); visibility: hidden; }
+  [data-expanded="true"] .scrim { display: block; position: fixed; inset: 0; z-index: 2; background: #080a0e65; backdrop-filter: blur(3px); }
+  .icon-button.mobile-menu { display: inline-flex; }
+  main { margin-left: 0; padding: 14px; border-radius: min(32px, var(--frame-radius)); }
+}
+/* Keep the meter height stable when the first answers arrive. */
+@container (min-width: 780px) {
+  .game-footer { flex-wrap: nowrap; }
+  .game-footer > :not(.revealed-row) { flex-shrink: 0; }
+  .revealed-row {
+    order: 0; flex: 1; min-width: 0; flex-wrap: nowrap; overflow-x: auto;
+    padding: 0 8px; border: 0; justify-content: safe center; white-space: nowrap;
+  }
+  .answer-chip { flex: none; padding-block: 4px; }
+}
+@container (min-width: 601px) and (max-width: 820px) {
+  .answer-actions svg { display: none; }
+  .answer-actions .button { font-size: .8125rem; }
+}
+@container (max-width: 730px) {
+  .teams { gap: 12px; }
+  .team-card { --pad: 13px; }
+  .answer-actions { gap: 6px; }
+  .answer-actions .button { font-size: .8125rem; gap: 4px; }
+  .answer-actions svg { width: 15px; }
+  .scoreboard-button { width: 40px; padding: 0; }
+  .scoreboard-button span { display: none; }
+  .toolbar { gap: 6px; }
+  .team-heading { gap: 7px; }
+}
+@container (max-width: 610px) {
+  .answer-actions svg, .duration { display: none; }
+  .toolbar { flex-wrap: wrap; }
+  .question-switch { order: 1; width: 100%; }
+  .question-switch button { flex: 1; }
+  .breadcrumb { gap: 4px; font-size: .75rem; }
+  .game-footer { gap: 6px; }
+  .previous-button span { display: none; }
+  .previous-button { width: 40px; padding: 0; }
+  .next-button { padding-inline: 12px; }
+  h1 { font-size: 1.65rem; }
+}
+@container (max-width: 600px) {
+  .game-board { grid-template-columns: minmax(0, 1fr); }
+  .reveal-stage { grid-row: 1; }
+  .team-heading { min-height: 44px; }
+  .score-column { margin-block: 16px; }
+  .column-lines { min-height: clamp(240px, 36dvh, 380px); }
+  .answer-actions { margin-top: 8px; }
+  .answer-actions svg { display: inline; }
+  .team-controls select { font-size: 1rem; }
+  .toolbar .icon-button, .scoreboard-button { width: 34px; min-height: 34px; }
+}
+@container (max-width: 330px) {
+  .answer-actions svg { display: none; }
+  .toolbar { gap: 2px; }
+  .breadcrumb { flex-wrap: wrap; max-width: calc(100% - 110px); }
+  .footer-tools { width: 100%; }
+  .duration { display: flex; margin-left: auto; }
+  .next-button { margin-left: auto; }
+}
+@media (max-width: 560px) {
+  dialog { padding: 18px 14px; }
+  .name-inputs { grid-template-columns: 1fr; }
+  th:first-child { width: 51%; }
+  th, td { padding: 7px 3px; }
+  td input { padding-inline: 2px; appearance: textfield; }
+  td input::-webkit-inner-spin-button { appearance: none; }
+  .question-index { display: none; }
+  .dialog-actions .button { flex: 1; }
+  .toast { width: max-content; max-width: 90vw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+</style>
+    <script type="module">
+const questions = [
+  {
+    "id": 1,
+    "title": "Partier på stemmesedlen",
+    "description": "Partier der har været opstillet til Folketingsvalget siden grundlovsændringen i 1953",
+    "maxPoints": 100,
+    "answers": [
+      {
+        "text": "Socialdemokraterne",
+        "points": 94
+      },
+      {
+        "text": "Venstre",
+        "points": 91
+      },
+      {
+        "text": "Socialistisk Folkeparti",
+        "points": 79
+      },
+      {
+        "text": "Det Konservative Folkeparti",
+        "points": 76
+      },
+      {
+        "text": "Dansk Folkeparti",
+        "points": 64
+      },
+      {
+        "text": "Det Radikale Venstre",
+        "points": 64
+      },
+      {
+        "text": "Enhedslisten",
+        "points": 56
+      },
+      {
+        "text": "Nye Borgerlige",
+        "points": 38
+      },
+      {
+        "text": "Centrum-Demokraterne",
+        "points": 36
+      },
+      {
+        "text": "Liberal Alliance",
+        "points": 36
+      },
+      {
+        "text": "Moderaterne",
+        "points": 35
+      },
+      {
+        "text": "Danmarks Kommunistiske Parti",
+        "points": 31
+      },
+      {
+        "text": "Kristendemokraterne",
+        "points": 28
+      },
+      {
+        "text": "Danmarksdemokraterne",
+        "points": 27
+      },
+      {
+        "text": "Fremskridtspartiet",
+        "points": 27
+      },
+      {
+        "text": "Venstresocialisterne",
+        "points": 26
+      },
+      {
+        "text": "Alternativet",
+        "points": 22
+      },
+      {
+        "text": "Danmarks Retsforbund",
+        "points": 20
+      },
+      {
+        "text": "Fælles Kurs",
+        "points": 9
+      },
+      {
+        "text": "De Grønne",
+        "points": 7
+      },
+      {
+        "text": "Stram Kurs",
+        "points": 6
+      },
+      {
+        "text": "De Uafhængige",
+        "points": 5
+      },
+      {
+        "text": "Frie Grønne",
+        "points": 4
+      },
+      {
+        "text": "Klaus Riskær Pedersen",
+        "points": 2
+      },
+      {
+        "text": "Det Humanistiske Parti",
+        "points": 1
+      },
+      {
+        "text": "Internationalen - Socialistisk Arbejderparti",
+        "points": 1
+      },
+      {
+        "text": "Kommunistisk Arbejderparti",
+        "points": 1
+      },
+      {
+        "text": "Dansk Samling",
+        "points": 0
+      },
+      {
+        "text": "Demokratisk Fornyelse",
+        "points": 0
+      },
+      {
+        "text": "Liberalt Centrum",
+        "points": 0
+      },
+      {
+        "text": "Marxistisk-Leninistisk Parti",
+        "points": 0
+      },
+      {
+        "text": "Minoritetspartiet",
+        "points": 0
+      },
+      {
+        "text": "Pensionistpartiet",
+        "points": 0
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "title": "HOVEDSTÆDER VED HAVET",
+    "description": "Hovedstæder i Europa og Asien som ligger ud til havet.",
+    "maxPoints": 100,
+    "answers": [
+      {
+        "text": "København",
+        "points": 90
+      },
+      {
+        "text": "Oslo",
+        "points": 67
+      },
+      {
+        "text": "Stockholm",
+        "points": 59
+      },
+      {
+        "text": "Lissabon",
+        "points": 36
+      },
+      {
+        "text": "Helsinki",
+        "points": 35
+      },
+      {
+        "text": "Athen",
+        "points": 25
+      },
+      {
+        "text": "Tokyo",
+        "points": 24
+      },
+      {
+        "text": "Rom",
+        "points": 22
+      },
+      {
+        "text": "Reykjavik",
+        "points": 20
+      },
+      {
+        "text": "Amsterdam",
+        "points": 16
+      },
+      {
+        "text": "Singapore",
+        "points": 14
+      },
+      {
+        "text": "Bangkok",
+        "points": 10
+      },
+      {
+        "text": "Tallinn",
+        "points": 10
+      },
+      {
+        "text": "Dublin",
+        "points": 9
+      },
+      {
+        "text": "Manila",
+        "points": 9
+      },
+      {
+        "text": "Riga",
+        "points": 5
+      },
+      {
+        "text": "Beirut",
+        "points": 3
+      },
+      {
+        "text": "Valletta",
+        "points": 3
+      },
+      {
+        "text": "Colombo",
+        "points": 2
+      },
+      {
+        "text": "Jakarta",
+        "points": 2
+      },
+      {
+        "text": "Monaco",
+        "points": 2
+      },
+      {
+        "text": "Male",
+        "points": 1
+      },
+      {
+        "text": "Muscat",
+        "points": 1
+      },
+      {
+        "text": "Abu Dhabi",
+        "points": 0
+      },
+      {
+        "text": "Bandar Seri Begawan",
+        "points": 0
+      },
+      {
+        "text": "Dili",
+        "points": 0
+      },
+      {
+        "text": "Doha",
+        "points": 0
+      },
+      {
+        "text": "Kuwait City",
+        "points": 0
+      },
+      {
+        "text": "Manama",
+        "points": 0
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "title": "LANDE MED -IEN ELLER -IET",
+    "description": "Lande der på dansk slutter på –ien eller –iet",
+    "maxPoints": 100,
+    "answers": [
+      {
+        "text": "Spanien",
+        "points": 58
+      },
+      {
+        "text": "Italien",
+        "points": 56
+      },
+      {
+        "text": "Tyrkiet",
+        "points": 47
+      },
+      {
+        "text": "Tjekkiet",
+        "points": 40
+      },
+      {
+        "text": "Slovakiet",
+        "points": 35
+      },
+      {
+        "text": "Slovenien",
+        "points": 30
+      },
+      {
+        "text": "Kroatien",
+        "points": 28
+      },
+      {
+        "text": "Belgien",
+        "points": 23
+      },
+      {
+        "text": "Indien",
+        "points": 21
+      },
+      {
+        "text": "Mongoliet",
+        "points": 19
+      },
+      {
+        "text": "Rumænien",
+        "points": 17
+      },
+      {
+        "text": "Serbien",
+        "points": 17
+      },
+      {
+        "text": "Albanien",
+        "points": 16
+      },
+      {
+        "text": "Algeriet",
+        "points": 16
+      },
+      {
+        "text": "Bulgarien",
+        "points": 14
+      },
+      {
+        "text": "Australien",
+        "points": 11
+      },
+      {
+        "text": "Brasilien",
+        "points": 11
+      },
+      {
+        "text": "Armenien",
+        "points": 7
+      },
+      {
+        "text": "Etiopien",
+        "points": 7
+      },
+      {
+        "text": "Indonesien",
+        "points": 7
+      },
+      {
+        "text": "Syrien",
+        "points": 7
+      },
+      {
+        "text": "Tunesien",
+        "points": 4
+      },
+      {
+        "text": "Georgien",
+        "points": 3
+      },
+      {
+        "text": "Storbritannien",
+        "points": 3
+      },
+      {
+        "text": "Saudi-Arabien",
+        "points": 2
+      },
+      {
+        "text": "Mauretanien",
+        "points": 0
+      },
+      {
+        "text": "Mikronesien",
+        "points": 0
+      },
+      {
+        "text": "Nordmakedonien",
+        "points": 0
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "title": "DANMARKS TRUP VED VM I 1998",
+    "description": "Nævn en spiller ud af de 22 udtaget til Danmarks trup til VM 1998",
+    "maxPoints": 100,
+    "answers": [
+      {
+        "text": "Peter Schmeichel",
+        "points": 40
+      },
+      {
+        "text": "Brian Laudrup",
+        "points": 35
+      },
+      {
+        "text": "Michael Laudrup",
+        "points": 35
+      },
+      {
+        "text": "Ebbe Sand",
+        "points": 18
+      },
+      {
+        "text": "Martin Jørgensen",
+        "points": 11
+      },
+      {
+        "text": "Peter Møller",
+        "points": 11
+      },
+      {
+        "text": "Thomas Helveg",
+        "points": 8
+      },
+      {
+        "text": "Stig Tøfting",
+        "points": 7
+      },
+      {
+        "text": "Søren Colding",
+        "points": 6
+      },
+      {
+        "text": "Allan Nielsen",
+        "points": 4
+      },
+      {
+        "text": "René Henriksen",
+        "points": 4
+      },
+      {
+        "text": "Jan Heintze",
+        "points": 3
+      },
+      {
+        "text": "Jes Høgh",
+        "points": 3
+      },
+      {
+        "text": "Michael Schjønberg",
+        "points": 3
+      },
+      {
+        "text": "Marc Rieper",
+        "points": 2
+      },
+      {
+        "text": "Miklos Molnar",
+        "points": 2
+      },
+      {
+        "text": "Mogens Krogh",
+        "points": 2
+      },
+      {
+        "text": "Morten Wieghorst",
+        "points": 2
+      },
+      {
+        "text": "Peter Kjær",
+        "points": 1
+      },
+      {
+        "text": "Bjarne Goldbæk",
+        "points": 0
+      },
+      {
+        "text": "Jacob Laursen",
+        "points": 0
+      },
+      {
+        "text": "Per Frandsen",
+        "points": 0
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "title": "Store lande",
+    "description": "Lande med et areal på mere end 1 mio km2",
+    "maxPoints": 100,
+    "answers": [
+      {
+        "text": "Rusland",
+        "points": 78
+      },
+      {
+        "text": "Kina",
+        "points": 76
+      },
+      {
+        "text": "USA",
+        "points": 73
+      },
+      {
+        "text": "Canada",
+        "points": 56
+      },
+      {
+        "text": "Australien",
+        "points": 54
+      },
+      {
+        "text": "Brasilien",
+        "points": 52
+      },
+      {
+        "text": "Indien",
+        "points": 51
+      },
+      {
+        "text": "Argentina",
+        "points": 20
+      },
+      {
+        "text": "Sydafrika",
+        "points": 15
+      },
+      {
+        "text": "Mexico",
+        "points": 11
+      },
+      {
+        "text": "Mongoliet",
+        "points": 9
+      },
+      {
+        "text": "Egypten",
+        "points": 7
+      },
+      {
+        "text": "Algeriet",
+        "points": 4
+      },
+      {
+        "text": "Iran",
+        "points": 4
+      },
+      {
+        "text": "Kasakhstan",
+        "points": 3
+      },
+      {
+        "text": "DR Congo",
+        "points": 2
+      },
+      {
+        "text": "Peru",
+        "points": 2
+      },
+      {
+        "text": "Indonesien",
+        "points": 1
+      },
+      {
+        "text": "Libyen",
+        "points": 1
+      },
+      {
+        "text": "Mali",
+        "points": 1
+      },
+      {
+        "text": "Saudi-Arabien",
+        "points": 1
+      },
+      {
+        "text": "Tchad",
+        "points": 1
+      },
+      {
+        "text": "Angola",
+        "points": 0
+      },
+      {
+        "text": "Bolivia",
+        "points": 0
+      },
+      {
+        "text": "Colombia",
+        "points": 0
+      },
+      {
+        "text": "Etiopien",
+        "points": 0
+      },
+      {
+        "text": "Mauretanien",
+        "points": 0
+      },
+      {
+        "text": "Niger",
+        "points": 0
+      },
+      {
+        "text": "Sudan",
+        "points": 0
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "title": "TOPSCORERE I SUPERLIGAEN",
+    "description": "Topscorere i Superligaen fra den startede i 1991 til og med sæsonen 2020/2021",
+    "maxPoints": 100,
+    "answers": [
+      {
+        "text": "Ebbe Sand",
+        "points": 13
+      },
+      {
+        "text": "Peter Møller",
+        "points": 11
+      },
+      {
+        "text": "Mikael Uhre",
+        "points": 9
+      },
+      {
+        "text": "Søren Frederiksen",
+        "points": 8
+      },
+      {
+        "text": "Erik Bo Andersen",
+        "points": 5
+      },
+      {
+        "text": "Robert Skov",
+        "points": 5
+      },
+      {
+        "text": "Bent Christensen",
+        "points": 4
+      },
+      {
+        "text": "Dame N'Doye",
+        "points": 4
+      },
+      {
+        "text": "Heine Fernandez",
+        "points": 4
+      },
+      {
+        "text": "Peter Graulund",
+        "points": 4
+      },
+      {
+        "text": "Thomas Thorninger",
+        "points": 4
+      },
+      {
+        "text": "Mohamed Zidan",
+        "points": 3
+      },
+      {
+        "text": "Andreas Cornelius",
+        "points": 2
+      },
+      {
+        "text": "Peter Lassen",
+        "points": 2
+      },
+      {
+        "text": "Peter Madsen",
+        "points": 2
+      },
+      {
+        "text": "Jeppe Curth",
+        "points": 1
+      },
+      {
+        "text": "Lukas Spalvis",
+        "points": 1
+      },
+      {
+        "text": "Miklos Molnar",
+        "points": 1
+      },
+      {
+        "text": "Morten Nordstrand",
+        "points": 1
+      },
+      {
+        "text": "Ronnie Schwartz",
+        "points": 1
+      },
+      {
+        "text": "Steffen Højer",
+        "points": 1
+      },
+      {
+        "text": "Jan Kristiansen",
+        "points": 0
+      },
+      {
+        "text": "Kaspar Dalgas",
+        "points": 0
+      },
+      {
+        "text": "Marc Nygaard",
+        "points": 0
+      },
+      {
+        "text": "Marcus Ingvartsen",
+        "points": 0
+      },
+      {
+        "text": "Martin Pušić",
+        "points": 0
+      },
+      {
+        "text": "Mwape Miti",
+        "points": 0
+      },
+      {
+        "text": "Peter Utaka",
+        "points": 0
+      },
+      {
+        "text": "Pål Alexander Kirkevold",
+        "points": 0
+      },
+      {
+        "text": "Rade Prica",
+        "points": 0
+      },
+      {
+        "text": "Thomas Dalgaard",
+        "points": 0
+      },
+      {
+        "text": "Tommy Bechmann",
+        "points": 0
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "title": "Kageingredienser",
+    "description": "Ingredienser i gulerodskage, brunsviger og drømmekage ifølge \"Frøken Jensens kogebog\" og \"God mad - let at lave\"",
+    "maxPoints": 100,
+    "answers": [
+      {
+        "text": "Hvedemel",
+        "points": 93
+      },
+      {
+        "text": "Sukker",
+        "points": 79
+      },
+      {
+        "text": "Brun farin",
+        "points": 75
+      },
+      {
+        "text": "Gulerod",
+        "points": 71
+      },
+      {
+        "text": "Smør",
+        "points": 63
+      },
+      {
+        "text": "Æg",
+        "points": 63
+      },
+      {
+        "text": "Kokosmel",
+        "points": 51
+      },
+      {
+        "text": "Mælk",
+        "points": 38
+      },
+      {
+        "text": "Bagepulver",
+        "points": 37
+      },
+      {
+        "text": "Gær",
+        "points": 33
+      },
+      {
+        "text": "Salt",
+        "points": 15
+      },
+      {
+        "text": "Kanel",
+        "points": 13
+      },
+      {
+        "text": "Vand",
+        "points": 10
+      },
+      {
+        "text": "Flormelis",
+        "points": 9
+      },
+      {
+        "text": "Flødeost",
+        "points": 7
+      },
+      {
+        "text": "Natron",
+        "points": 7
+      },
+      {
+        "text": "Vaniljesukker",
+        "points": 7
+      },
+      {
+        "text": "Vanilje",
+        "points": 6
+      },
+      {
+        "text": "Rosiner",
+        "points": 5
+      },
+      {
+        "text": "Hakkede nødder",
+        "points": 4
+      },
+      {
+        "text": "Kardemomme",
+        "points": 4
+      },
+      {
+        "text": "Havregryn",
+        "points": 2
+      },
+      {
+        "text": "Vindruekerneolie",
+        "points": 2
+      },
+      {
+        "text": "Citron",
+        "points": 1
+      },
+      {
+        "text": "Creme fraiche",
+        "points": 0
+      },
+      {
+        "text": "Hasselnøddekerner",
+        "points": 0
+      },
+      {
+        "text": "Ingefær",
+        "points": 0
+      },
+      {
+        "text": "Mandler",
+        "points": 0
+      },
+      {
+        "text": "Nellike",
+        "points": 0
+      },
+      {
+        "text": "Valnøddekerner",
+        "points": 0
+      },
+      {
+        "text": "Yoghurt",
+        "points": 0
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "title": "DANSKERE I TOUR DE FRANCE",
+    "description": "Mandlige danske cykelryttere, der har gennemført Tour de France til og med 2021",
+    "maxPoints": 100,
+    "answers": [
+      {
+        "text": "Bjarne Riis",
+        "points": 80
+      },
+      {
+        "text": "Rolf Sørensen",
+        "points": 50
+      },
+      {
+        "text": "Jakob Fuglsang",
+        "points": 41
+      },
+      {
+        "text": "Jesper Skibby",
+        "points": 41
+      },
+      {
+        "text": "Bo Hamburger",
+        "points": 30
+      },
+      {
+        "text": "Michael Rasmussen",
+        "points": 26
+      },
+      {
+        "text": "Michael Mørkøv",
+        "points": 19
+      },
+      {
+        "text": "Brian Holm",
+        "points": 17
+      },
+      {
+        "text": "Chris Anker Sørensen",
+        "points": 17
+      },
+      {
+        "text": "Jonas Vingegaard",
+        "points": 14
+      },
+      {
+        "text": "Lars Bak",
+        "points": 14
+      },
+      {
+        "text": "Michael Valgren",
+        "points": 12
+      },
+      {
+        "text": "Kasper Asgreen",
+        "points": 11
+      },
+      {
+        "text": "Magnus Cort",
+        "points": 10
+      },
+      {
+        "text": "Ole Ritter",
+        "points": 10
+      },
+      {
+        "text": "Jakob Piil",
+        "points": 6
+      },
+      {
+        "text": "Mads Pedersen",
+        "points": 5
+      },
+      {
+        "text": "Søren Kragh Andersen",
+        "points": 5
+      },
+      {
+        "text": "Christopher Juul-Jensen",
+        "points": 4
+      },
+      {
+        "text": "Jørgen V. Pedersen",
+        "points": 4
+      },
+      {
+        "text": "Mikkel Bjerg",
+        "points": 4
+      },
+      {
+        "text": "Nicki Sørensen",
+        "points": 4
+      },
+      {
+        "text": "Kim Andersen",
+        "points": 3
+      },
+      {
+        "text": "Matti Breschel",
+        "points": 3
+      },
+      {
+        "text": "Jens Veggerby",
+        "points": 2
+      },
+      {
+        "text": "Johnny Weltz",
+        "points": 2
+      },
+      {
+        "text": "Leif Mortensen",
+        "points": 2
+      },
+      {
+        "text": "Mads Würtz Schmidt",
+        "points": 2
+      },
+      {
+        "text": "Michael Blaudzun",
+        "points": 2
+      },
+      {
+        "text": "Casper Pedersen",
+        "points": 1
+      },
+      {
+        "text": "Frank Høj",
+        "points": 1
+      },
+      {
+        "text": "Jesper Worre",
+        "points": 1
+      },
+      {
+        "text": "Bekim Christensen",
+        "points": 0
+      },
+      {
+        "text": "Brian Vandborg",
+        "points": 0
+      },
+      {
+        "text": "Claus Michael Møller",
+        "points": 0
+      },
+      {
+        "text": "Hans E. Andresen",
+        "points": 0
+      },
+      {
+        "text": "Jesper Hansen",
+        "points": 0
+      },
+      {
+        "text": "Lars Michaelsen",
+        "points": 0
+      },
+      {
+        "text": "Mogens Frey",
+        "points": 0
+      },
+      {
+        "text": "Nicolaj Bo Larsen",
+        "points": 0
+      },
+      {
+        "text": "Niklas Eg",
+        "points": 0
+      },
+      {
+        "text": "Per Pedersen",
+        "points": 0
+      },
+      {
+        "text": "Peter Meinert",
+        "points": 0
+      },
+      {
+        "text": "Søren Lilholt",
+        "points": 0
+      },
+      {
+        "text": "Allan Johansen",
+        "points": 0
+      },
+      {
+        "text": "Anders Lund",
+        "points": 0
+      },
+      {
+        "text": "John Carlsen",
+        "points": 0
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "title": "GRUNDSTOFFER UDEN -UM",
+    "description": "De grundstoffer, hvis danske navn ikke ender på –um",
+    "maxPoints": 100,
+    "answers": [
+      {
+        "text": "Ilt",
+        "points": 51
+      },
+      {
+        "text": "Brint",
+        "points": 48
+      },
+      {
+        "text": "Guld",
+        "points": 32
+      },
+      {
+        "text": "Jern",
+        "points": 28
+      },
+      {
+        "text": "Sølv",
+        "points": 28
+      },
+      {
+        "text": "Kulstof",
+        "points": 20
+      },
+      {
+        "text": "Argon",
+        "points": 18
+      },
+      {
+        "text": "Kobber",
+        "points": 18
+      },
+      {
+        "text": "Svovl",
+        "points": 17
+      },
+      {
+        "text": "Zink",
+        "points": 16
+      },
+      {
+        "text": "Neon",
+        "points": 15
+      },
+      {
+        "text": "Uran",
+        "points": 14
+      },
+      {
+        "text": "Bor",
+        "points": 13
+      },
+      {
+        "text": "Fosfor",
+        "points": 13
+      },
+      {
+        "text": "Bly",
+        "points": 12
+      },
+      {
+        "text": "Kvælstof",
+        "points": 12
+      },
+      {
+        "text": "Klor",
+        "points": 11
+      },
+      {
+        "text": "Tin",
+        "points": 9
+      },
+      {
+        "text": "Kviksølv",
+        "points": 8
+      },
+      {
+        "text": "Nikkel",
+        "points": 8
+      },
+      {
+        "text": "Fluor",
+        "points": 7
+      },
+      {
+        "text": "Krom",
+        "points": 5
+      },
+      {
+        "text": "Radon",
+        "points": 5
+      },
+      {
+        "text": "Xenon",
+        "points": 5
+      },
+      {
+        "text": "Brom",
+        "points": 4
+      },
+      {
+        "text": "Jod",
+        "points": 4
+      },
+      {
+        "text": "Selen",
+        "points": 3
+      },
+      {
+        "text": "Krypton",
+        "points": 2
+      },
+      {
+        "text": "Titan",
+        "points": 2
+      },
+      {
+        "text": "Arsen",
+        "points": 1
+      },
+      {
+        "text": "Kobolt",
+        "points": 1
+      },
+      {
+        "text": "Mangan",
+        "points": 1
+      },
+      {
+        "text": "Wolfram",
+        "points": 1
+      },
+      {
+        "text": "Antimon",
+        "points": 0
+      },
+      {
+        "text": "Astat",
+        "points": 0
+      },
+      {
+        "text": "Bismuth",
+        "points": 0
+      },
+      {
+        "text": "Lanthan",
+        "points": 0
+      },
+      {
+        "text": "Molybdæn",
+        "points": 0
+      },
+      {
+        "text": "Neodym",
+        "points": 0
+      },
+      {
+        "text": "Oganesson",
+        "points": 0
+      },
+      {
+        "text": "Platin",
+        "points": 0
+      },
+      {
+        "text": "Praseodym",
+        "points": 0
+      },
+      {
+        "text": "Tantal",
+        "points": 0
+      },
+      {
+        "text": "Tellur",
+        "points": 0
+      },
+      {
+        "text": "Tennessin",
+        "points": 0
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "title": "BYER MED KUNSTMUSEER",
+    "description": "Verdens byer, der har et eller flere museer med på listen over de 100 mest besøgte kunstmuseer i verden i 2019 (The Art Newspaper)",
+    "maxPoints": 100,
+    "answers": [
+      {
+        "text": "Paris",
+        "points": 74
+      },
+      {
+        "text": "New York",
+        "points": 58
+      },
+      {
+        "text": "London",
+        "points": 53
+      },
+      {
+        "text": "Rom",
+        "points": 35
+      },
+      {
+        "text": "Berlin",
+        "points": 32
+      },
+      {
+        "text": "Madrid",
+        "points": 28
+      },
+      {
+        "text": "Barcelona",
+        "points": 20
+      },
+      {
+        "text": "Amsterdam",
+        "points": 15
+      },
+      {
+        "text": "Firenze",
+        "points": 7
+      },
+      {
+        "text": "Moskva",
+        "points": 7
+      },
+      {
+        "text": "Bilbao",
+        "points": 6
+      },
+      {
+        "text": "Washington",
+        "points": 6
+      },
+      {
+        "text": "Athen",
+        "points": 5
+      },
+      {
+        "text": "Sankt Petersborg",
+        "points": 5
+      },
+      {
+        "text": "Tokyo",
+        "points": 5
+      },
+      {
+        "text": "Beijing",
+        "points": 4
+      },
+      {
+        "text": "Los Angeles",
+        "points": 4
+      },
+      {
+        "text": "Sydney",
+        "points": 3
+      },
+      {
+        "text": "Wien",
+        "points": 3
+      },
+      {
+        "text": "Bruxelles",
+        "points": 2
+      },
+      {
+        "text": "Houston",
+        "points": 2
+      },
+      {
+        "text": "Rio de Janeiro",
+        "points": 2
+      },
+      {
+        "text": "Boston",
+        "points": 1
+      },
+      {
+        "text": "Chicago",
+        "points": 1
+      },
+      {
+        "text": "Marseille",
+        "points": 1
+      },
+      {
+        "text": "Melbourne",
+        "points": 1
+      },
+      {
+        "text": "Mexico City",
+        "points": 1
+      },
+      {
+        "text": "San Francisco",
+        "points": 1
+      },
+      {
+        "text": "Abu Dhabi",
+        "points": 0
+      },
+      {
+        "text": "Belo Horizonte",
+        "points": 0
+      },
+      {
+        "text": "Canberra",
+        "points": 0
+      },
+      {
+        "text": "Dallas",
+        "points": 0
+      },
+      {
+        "text": "Edinburgh",
+        "points": 0
+      },
+      {
+        "text": "Figueres",
+        "points": 0
+      },
+      {
+        "text": "Glasgow",
+        "points": 0
+      },
+      {
+        "text": "Gyeongju",
+        "points": 0
+      },
+      {
+        "text": "Jerusalem",
+        "points": 0
+      },
+      {
+        "text": "Krakow",
+        "points": 0
+      },
+      {
+        "text": "Lissabon",
+        "points": 0
+      },
+      {
+        "text": "Liverpool",
+        "points": 0
+      },
+      {
+        "text": "Montreal",
+        "points": 0
+      },
+      {
+        "text": "Oxford",
+        "points": 0
+      },
+      {
+        "text": "Porto",
+        "points": 0
+      },
+      {
+        "text": "San Marino",
+        "points": 0
+      },
+      {
+        "text": "São Paulo",
+        "points": 0
+      },
+      {
+        "text": "Seoul",
+        "points": 0
+      },
+      {
+        "text": "Shanghai",
+        "points": 0
+      },
+      {
+        "text": "Singapore",
+        "points": 0
+      },
+      {
+        "text": "Taipei",
+        "points": 0
+      },
+      {
+        "text": "Tel Aviv",
+        "points": 0
+      },
+      {
+        "text": "Torino",
+        "points": 0
+      },
+      {
+        "text": "Toronto",
+        "points": 0
+      },
+      {
+        "text": "Venaria",
+        "points": 0
+      },
+      {
+        "text": "Warszawa",
+        "points": 0
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "title": "Byer med K",
+    "description": "Byer der begynder med K. En by defineres ud fra Danmarks Statistik: en selvstændig bebyggelse med mere end 200 indbyggere",
+    "maxPoints": 100,
+    "answers": [
+      {
+        "text": "København",
+        "points": 86
+      },
+      {
+        "text": "Kolding",
+        "points": 61
+      },
+      {
+        "text": "Køge",
+        "points": 58
+      },
+      {
+        "text": "Kalundborg",
+        "points": 57
+      },
+      {
+        "text": "Kerteminde",
+        "points": 41
+      },
+      {
+        "text": "Korsør",
+        "points": 34
+      },
+      {
+        "text": "Kolind",
+        "points": 13
+      },
+      {
+        "text": "Karup",
+        "points": 11
+      },
+      {
+        "text": "Kruså",
+        "points": 11
+      },
+      {
+        "text": "Karise",
+        "points": 10
+      },
+      {
+        "text": "Kjellerup",
+        "points": 10
+      },
+      {
+        "text": "Karrebæksminde",
+        "points": 8
+      },
+      {
+        "text": "Kalvehave",
+        "points": 6
+      },
+      {
+        "text": "Kibæk",
+        "points": 5
+      },
+      {
+        "text": "Kirke Hyllinge",
+        "points": 5
+      },
+      {
+        "text": "Knabstrup",
+        "points": 4
+      },
+      {
+        "text": "Kollund",
+        "points": 4
+      },
+      {
+        "text": "Korinth",
+        "points": 4
+      },
+      {
+        "text": "Kelstrup",
+        "points": 3
+      },
+      {
+        "text": "Kundby",
+        "points": 3
+      },
+      {
+        "text": "Kølvrå",
+        "points": 3
+      },
+      {
+        "text": "Køng",
+        "points": 3
+      },
+      {
+        "text": "Kås",
+        "points": 3
+      },
+      {
+        "text": "Karby",
+        "points": 2
+      },
+      {
+        "text": "Klarup",
+        "points": 2
+      },
+      {
+        "text": "Klejtrup",
+        "points": 2
+      },
+      {
+        "text": "Klitmøller",
+        "points": 2
+      },
+      {
+        "text": "Kulhuse",
+        "points": 2
+      },
+      {
+        "text": "Kværndrup",
+        "points": 2
+      },
+      {
+        "text": "Karlebo",
+        "points": 1
+      },
+      {
+        "text": "Kertinge",
+        "points": 1
+      },
+      {
+        "text": "Kettinge",
+        "points": 1
+      },
+      {
+        "text": "Kirke Værløse",
+        "points": 1
+      },
+      {
+        "text": "Kirkeby",
+        "points": 1
+      },
+      {
+        "text": "Klemensker",
+        "points": 1
+      },
+      {
+        "text": "Kliplev",
+        "points": 1
+      },
+      {
+        "text": "Klokkerholm",
+        "points": 1
+      },
+      {
+        "text": "Kloster",
+        "points": 1
+      },
+      {
+        "text": "Klovborg",
+        "points": 1
+      },
+      {
+        "text": "Knebel",
+        "points": 1
+      },
+      {
+        "text": "Kongerslev",
+        "points": 1
+      },
+      {
+        "text": "Kragelund",
+        "points": 1
+      },
+      {
+        "text": "Kvissel",
+        "points": 1
+      },
+      {
+        "text": "Kvistgård",
+        "points": 1
+      },
+      {
+        "text": "Kværkeby",
+        "points": 1
+      },
+      {
+        "text": "Kyndby",
+        "points": 1
+      },
+      {
+        "text": "Kagerup",
+        "points": 0
+      },
+      {
+        "text": "Kaldred",
+        "points": 0
+      },
+      {
+        "text": "Kappendrup",
+        "points": 0
+      },
+      {
+        "text": "Kauslunde",
+        "points": 0
+      },
+      {
+        "text": "Kildebrønde",
+        "points": 0
+      },
+      {
+        "text": "Kilden",
+        "points": 0
+      },
+      {
+        "text": "Kirke Eskilstrup",
+        "points": 0
+      },
+      {
+        "text": "Kirke Helsinge",
+        "points": 0
+      },
+      {
+        "text": "Kirke Hvalsø",
+        "points": 0
+      },
+      {
+        "text": "Kirke Hørup",
+        "points": 0
+      },
+      {
+        "text": "Kirke Sonnerup",
+        "points": 0
+      },
+      {
+        "text": "Kirke Stillinge",
+        "points": 0
+      },
+      {
+        "text": "Kirke Såby",
+        "points": 0
+      },
+      {
+        "text": "Kjeldbjerg",
+        "points": 0
+      },
+      {
+        "text": "Klarskov",
+        "points": 0
+      },
+      {
+        "text": "Klim",
+        "points": 0
+      },
+      {
+        "text": "Klinkby",
+        "points": 0
+      },
+      {
+        "text": "Klint",
+        "points": 0
+      },
+      {
+        "text": "Klippinge",
+        "points": 0
+      },
+      {
+        "text": "Knudby",
+        "points": 0
+      },
+      {
+        "text": "Koldby",
+        "points": 0
+      },
+      {
+        "text": "Koldkær",
+        "points": 0
+      },
+      {
+        "text": "Kollemorten",
+        "points": 0
+      },
+      {
+        "text": "Kollund Østerskov",
+        "points": 0
+      },
+      {
+        "text": "Kongsmark Strand",
+        "points": 0
+      },
+      {
+        "text": "Korning",
+        "points": 0
+      },
+      {
+        "text": "Krunderup",
+        "points": 0
+      },
+      {
+        "text": "Kvanløse",
+        "points": 0
+      },
+      {
+        "text": "Kværs",
+        "points": 0
+      },
+      {
+        "text": "Kyndby Huse",
+        "points": 0
+      },
+      {
+        "text": "Kyndeløse Sydmark",
+        "points": 0
+      },
+      {
+        "text": "Kær",
+        "points": 0
+      },
+      {
+        "text": "Kærbøl",
+        "points": 0
+      },
+      {
+        "text": "Kølkær",
+        "points": 0
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "title": "KULTURMINISTRE",
+    "description": "Nævn de danske politikere, der har været kulturministre indtil Ane Halsboe-Jørgensens udnævnelse i 2021",
+    "maxPoints": 100,
+    "answers": [
+      {
+        "text": "Joy Mogensen",
+        "points": 35
+      },
+      {
+        "text": "Bertel Haarder",
+        "points": 20
+      },
+      {
+        "text": "Jytte Hilden",
+        "points": 18
+      },
+      {
+        "text": "Brian Mikkelsen",
+        "points": 14
+      },
+      {
+        "text": "Marianne Jelved",
+        "points": 12
+      },
+      {
+        "text": "Julius Bomholt",
+        "points": 11
+      },
+      {
+        "text": "Uffe Elbæk",
+        "points": 9
+      },
+      {
+        "text": "Mette Bock",
+        "points": 8
+      },
+      {
+        "text": "Per Stig Møller",
+        "points": 7
+      },
+      {
+        "text": "Elsebeth Gerner Nielsen",
+        "points": 5
+      },
+      {
+        "text": "Niels Matthiasen",
+        "points": 4
+      },
+      {
+        "text": "Grethe Rostbøll",
+        "points": 3
+      },
+      {
+        "text": "Mimi Jakobsen",
+        "points": 3
+      },
+      {
+        "text": "Carina Christensen",
+        "points": 2
+      },
+      {
+        "text": "H.P. Clausen",
+        "points": 1
+      },
+      {
+        "text": "Hans Sølvhøj",
+        "points": 1
+      },
+      {
+        "text": "Kristen Helveg Petersen",
+        "points": 1
+      },
+      {
+        "text": "Ole Vig Jensen",
+        "points": 1
+      },
+      {
+        "text": "Bodil Koch",
+        "points": 0
+      },
+      {
+        "text": "Ebbe Lundgaard",
+        "points": 0
+      },
+      {
+        "text": "Lise Østergaard",
+        "points": 0
+      },
+      {
+        "text": "Nathalie Lind",
+        "points": 0
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "title": "LANDE MED MEDALJER VED VINTER-OL",
+    "description": "Lande, der har vundet medaljer ved vinter-OL",
+    "maxPoints": 100,
+    "answers": [
+      {
+        "text": "Norge",
+        "points": 81
+      },
+      {
+        "text": "Sverige",
+        "points": 77
+      },
+      {
+        "text": "USA",
+        "points": 68
+      },
+      {
+        "text": "Rusland",
+        "points": 63
+      },
+      {
+        "text": "Tyskland",
+        "points": 54
+      },
+      {
+        "text": "Finland",
+        "points": 52
+      },
+      {
+        "text": "Østrig",
+        "points": 52
+      },
+      {
+        "text": "Canada",
+        "points": 48
+      },
+      {
+        "text": "Danmark",
+        "points": 46
+      },
+      {
+        "text": "Frankrig",
+        "points": 42
+      },
+      {
+        "text": "Italien",
+        "points": 40
+      },
+      {
+        "text": "Schweiz",
+        "points": 31
+      },
+      {
+        "text": "Japan",
+        "points": 26
+      },
+      {
+        "text": "Kina",
+        "points": 26
+      },
+      {
+        "text": "Polen",
+        "points": 20
+      },
+      {
+        "text": "Storbritannien",
+        "points": 14
+      },
+      {
+        "text": "Holland",
+        "points": 12
+      },
+      {
+        "text": "Tjekkiet",
+        "points": 10
+      },
+      {
+        "text": "Sydkorea",
+        "points": 8
+      },
+      {
+        "text": "Australien",
+        "points": 5
+      },
+      {
+        "text": "Slovakiet",
+        "points": 5
+      },
+      {
+        "text": "Spanien",
+        "points": 5
+      },
+      {
+        "text": "Belarus",
+        "points": 4
+      },
+      {
+        "text": "Ukraine",
+        "points": 4
+      },
+      {
+        "text": "Kroatien",
+        "points": 3
+      },
+      {
+        "text": "Letland",
+        "points": 3
+      },
+      {
+        "text": "Slovenien",
+        "points": 3
+      },
+      {
+        "text": "Ungarn",
+        "points": 3
+      },
+      {
+        "text": "Belgien",
+        "points": 2
+      },
+      {
+        "text": "Estland",
+        "points": 2
+      },
+      {
+        "text": "Kasakhstan",
+        "points": 1
+      },
+      {
+        "text": "Luxembourg",
+        "points": 1
+      },
+      {
+        "text": "New Zealand",
+        "points": 1
+      },
+      {
+        "text": "Rumænien",
+        "points": 1
+      },
+      {
+        "text": "Bulgarien",
+        "points": 0
+      },
+      {
+        "text": "Liechtenstein",
+        "points": 0
+      },
+      {
+        "text": "Nordkorea",
+        "points": 0
+      },
+      {
+        "text": "Usbekistan",
+        "points": 0
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "title": "AMERICA-STATER",
+    "description": "Amerikanske stater, som begynder med enten A, M, E, R, I eller C",
+    "maxPoints": 100,
+    "answers": [
+      {
+        "text": "Alaska",
+        "points": 51
+      },
+      {
+        "text": "Californien",
+        "points": 51
+      },
+      {
+        "text": "Arizona",
+        "points": 35
+      },
+      {
+        "text": "Arkansas",
+        "points": 33
+      },
+      {
+        "text": "Idaho",
+        "points": 31
+      },
+      {
+        "text": "Alabama",
+        "points": 26
+      },
+      {
+        "text": "Maine",
+        "points": 25
+      },
+      {
+        "text": "Michigan",
+        "points": 22
+      },
+      {
+        "text": "Mississippi",
+        "points": 21
+      },
+      {
+        "text": "Missouri",
+        "points": 19
+      },
+      {
+        "text": "Minnesota",
+        "points": 15
+      },
+      {
+        "text": "Colorado",
+        "points": 14
+      },
+      {
+        "text": "Iowa",
+        "points": 14
+      },
+      {
+        "text": "Indiana",
+        "points": 12
+      },
+      {
+        "text": "Massachusetts",
+        "points": 12
+      },
+      {
+        "text": "Connecticut",
+        "points": 11
+      },
+      {
+        "text": "Montana",
+        "points": 11
+      },
+      {
+        "text": "Illinois",
+        "points": 10
+      },
+      {
+        "text": "Maryland",
+        "points": 8
+      },
+      {
+        "text": "Rhode Island",
+        "points": 6
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "title": "REJSEHOLDET",
+    "description": "Skuespillere, der har medvirket i tre eller flere afsnit af \"Rejseholdet\" ifølge IMDb",
+    "maxPoints": 100,
+    "answers": [
+      {
+        "text": "Mads Mikkelsen",
+        "points": 55
+      },
+      {
+        "text": "Lars Bom",
+        "points": 33
+      },
+      {
+        "text": "Lars Brygmann",
+        "points": 27
+      },
+      {
+        "text": "Trine Pallesen",
+        "points": 26
+      },
+      {
+        "text": "Charlotte Fich",
+        "points": 22
+      },
+      {
+        "text": "Waage Sandø",
+        "points": 21
+      },
+      {
+        "text": "Michael Falch",
+        "points": 13
+      },
+      {
+        "text": "Ghita Nørby",
+        "points": 8
+      },
+      {
+        "text": "Erik Wedersøe",
+        "points": 6
+      },
+      {
+        "text": "Nicolas Bro",
+        "points": 4
+      },
+      {
+        "text": "Lisbet Lundquist",
+        "points": 3
+      },
+      {
+        "text": "Benedikte Hansen",
+        "points": 1
+      },
+      {
+        "text": "Anne Birgitte Lind",
+        "points": 0
+      },
+      {
+        "text": "Christine la Cour",
+        "points": 0
+      },
+      {
+        "text": "Dick Kaysø",
+        "points": 0
+      },
+      {
+        "text": "Henning Jensen",
+        "points": 0
+      },
+      {
+        "text": "Lykke Sand",
+        "points": 0
+      },
+      {
+        "text": "Niels Olsen",
+        "points": 0
+      },
+      {
+        "text": "Pelle Koppel",
+        "points": 0
+      },
+      {
+        "text": "Sebastian Ottenstein",
+        "points": 0
+      },
+      {
+        "text": "Susanne Storm",
+        "points": 0
+      },
+      {
+        "text": "Torbjörn Lindström",
+        "points": 0
+      },
+      {
+        "text": "Vibeke Hastrup",
+        "points": 0
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "title": "BILMÆRKER MED O I NAVNET",
+    "description": "Bilmærker med et O i navnet, som er indregistreret i Danmark i perioden 2018 t.o.m. juni 2021",
+    "maxPoints": 100,
+    "answers": [
+      {
+        "text": "Opel",
+        "points": 84
+      },
+      {
+        "text": "Toyota",
+        "points": 51
+      },
+      {
+        "text": "Volvo",
+        "points": 51
+      },
+      {
+        "text": "Ford",
+        "points": 43
+      },
+      {
+        "text": "Skoda",
+        "points": 40
+      },
+      {
+        "text": "Peugeot",
+        "points": 38
+      },
+      {
+        "text": "Volkswagen",
+        "points": 37
+      },
+      {
+        "text": "Citroën",
+        "points": 28
+      },
+      {
+        "text": "Honda",
+        "points": 16
+      },
+      {
+        "text": "Porsche",
+        "points": 16
+      },
+      {
+        "text": "Lamborghini",
+        "points": 11
+      },
+      {
+        "text": "Land Rover",
+        "points": 9
+      },
+      {
+        "text": "Alfa Romeo",
+        "points": 7
+      },
+      {
+        "text": "Aston Martin",
+        "points": 5
+      },
+      {
+        "text": "Chevrolet",
+        "points": 5
+      },
+      {
+        "text": "Aeon",
+        "points": 0
+      },
+      {
+        "text": "CFMoto",
+        "points": 0
+      },
+      {
+        "text": "Goes",
+        "points": 0
+      },
+      {
+        "text": "Harley Davidson",
+        "points": 0
+      },
+      {
+        "text": "Kymco",
+        "points": 0
+      },
+      {
+        "text": "Lvtong",
+        "points": 0
+      },
+      {
+        "text": "Morgan",
+        "points": 0
+      },
+      {
+        "text": "Nilsson",
+        "points": 0
+      },
+      {
+        "text": "Polaris",
+        "points": 0
+      },
+      {
+        "text": "Polestar",
+        "points": 0
+      },
+      {
+        "text": "Regal Raptor",
+        "points": 0
+      },
+      {
+        "text": "Reo",
+        "points": 0
+      },
+      {
+        "text": "Ssangyong",
+        "points": 0
+      },
+      {
+        "text": "Standard Motor Corp.",
+        "points": 0
+      },
+      {
+        "text": "Wilcox",
+        "points": 0
+      }
+    ]
+  },
+  {
+    "id": 17,
+    "title": "NYTÅR SENERE END KØBENHAVN",
+    "description": "Hovedstæder der har nytår senere end København",
+    "maxPoints": 100,
+    "answers": [
+      {
+        "text": "London",
+        "points": 66
+      },
+      {
+        "text": "Washington, D.C.",
+        "points": 47
+      },
+      {
+        "text": "Mexico City",
+        "points": 19
+      },
+      {
+        "text": "Dublin",
+        "points": 18
+      },
+      {
+        "text": "Lissabon",
+        "points": 17
+      },
+      {
+        "text": "Brasília",
+        "points": 16
+      },
+      {
+        "text": "Reykjavik",
+        "points": 16
+      },
+      {
+        "text": "Ottawa",
+        "points": 14
+      },
+      {
+        "text": "Buenos Aires",
+        "points": 12
+      },
+      {
+        "text": "Lima",
+        "points": 9
+      },
+      {
+        "text": "Montevideo",
+        "points": 7
+      },
+      {
+        "text": "Santiago",
+        "points": 5
+      },
+      {
+        "text": "Havana",
+        "points": 4
+      },
+      {
+        "text": "Panama City",
+        "points": 4
+      },
+      {
+        "text": "Bogotá",
+        "points": 3
+      },
+      {
+        "text": "La Paz",
+        "points": 3
+      },
+      {
+        "text": "Caracas",
+        "points": 2
+      },
+      {
+        "text": "Asuncion",
+        "points": 1
+      },
+      {
+        "text": "Kingston",
+        "points": 1
+      },
+      {
+        "text": "Managua",
+        "points": 1
+      },
+      {
+        "text": "Accra",
+        "points": 0
+      },
+      {
+        "text": "Bamako",
+        "points": 0
+      },
+      {
+        "text": "Banjul",
+        "points": 0
+      },
+      {
+        "text": "Basseterre",
+        "points": 0
+      },
+      {
+        "text": "Belmopan",
+        "points": 0
+      },
+      {
+        "text": "Bissau",
+        "points": 0
+      },
+      {
+        "text": "Bridgetown",
+        "points": 0
+      },
+      {
+        "text": "Castries",
+        "points": 0
+      },
+      {
+        "text": "Conakry",
+        "points": 0
+      },
+      {
+        "text": "Dakar",
+        "points": 0
+      },
+      {
+        "text": "Freetown",
+        "points": 0
+      },
+      {
+        "text": "Georgetown",
+        "points": 0
+      },
+      {
+        "text": "Guatemala City",
+        "points": 0
+      },
+      {
+        "text": "Kingstown",
+        "points": 0
+      },
+      {
+        "text": "Lomé",
+        "points": 0
+      },
+      {
+        "text": "Monrovia",
+        "points": 0
+      },
+      {
+        "text": "Nassau",
+        "points": 0
+      },
+      {
+        "text": "Nouakchott",
+        "points": 0
+      },
+      {
+        "text": "Ouagadougou",
+        "points": 0
+      },
+      {
+        "text": "Paramaribo",
+        "points": 0
+      },
+      {
+        "text": "Port of Spain",
+        "points": 0
+      },
+      {
+        "text": "Port-au-Prince",
+        "points": 0
+      },
+      {
+        "text": "Praia",
+        "points": 0
+      },
+      {
+        "text": "Quito",
+        "points": 0
+      },
+      {
+        "text": "Roseau",
+        "points": 0
+      },
+      {
+        "text": "San José",
+        "points": 0
+      },
+      {
+        "text": "San Salvador",
+        "points": 0
+      },
+      {
+        "text": "Santo Domingo",
+        "points": 0
+      },
+      {
+        "text": "São Tomé",
+        "points": 0
+      },
+      {
+        "text": "St. George's",
+        "points": 0
+      },
+      {
+        "text": "St. John's",
+        "points": 0
+      },
+      {
+        "text": "Sucre",
+        "points": 0
+      },
+      {
+        "text": "Tegucigalpa",
+        "points": 0
+      },
+      {
+        "text": "Yamoussoukro",
+        "points": 0
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "title": "NIKOLAJ LIE KAAS",
+    "description": "Film Nikolaj Lie Kaas har spillet med i. Film han har lagt stemmer til tæller ikke med",
+    "maxPoints": 100,
+    "answers": [
+      {
+        "text": "Blinkende lygter",
+        "points": 46
+      },
+      {
+        "text": "De grønne slagtere",
+        "points": 46
+      },
+      {
+        "text": "Kvinden i buret",
+        "points": 26
+      },
+      {
+        "text": "Fasandræberne",
+        "points": 23
+      },
+      {
+        "text": "I Kina spiser de hunde",
+        "points": 17
+      },
+      {
+        "text": "Adams æbler",
+        "points": 14
+      },
+      {
+        "text": "Journal 64",
+        "points": 14
+      },
+      {
+        "text": "Flaskepost fra P",
+        "points": 13
+      },
+      {
+        "text": "Mænd & Høns",
+        "points": 11
+      },
+      {
+        "text": "Dirch",
+        "points": 10
+      },
+      {
+        "text": "Solkongen",
+        "points": 9
+      },
+      {
+        "text": "Engle og dæmoner",
+        "points": 8
+      },
+      {
+        "text": "Gamle mænd i nye biler",
+        "points": 8
+      },
+      {
+        "text": "Elsker dig for evigt",
+        "points": 5
+      },
+      {
+        "text": "Sover Dolly på ryggen",
+        "points": 5
+      },
+      {
+        "text": "Drengene fra Sankt Petri",
+        "points": 4
+      },
+      {
+        "text": "Idioterne",
+        "points": 3
+      },
+      {
+        "text": "Retfærdighedens ryttere",
+        "points": 3
+      },
+      {
+        "text": "Brødre",
+        "points": 2
+      },
+      {
+        "text": "Besat",
+        "points": 1
+      },
+      {
+        "text": "Kandidaten",
+        "points": 1
+      },
+      {
+        "text": "Sprængfarlig bombe",
+        "points": 1
+      },
+      {
+        "text": "Allegro",
+        "points": 0
+      },
+      {
+        "text": "Applaus",
+        "points": 0
+      },
+      {
+        "text": "Beast",
+        "points": 0
+      },
+      {
+        "text": "Den sidste konge",
+        "points": 0
+      },
+      {
+        "text": "Du forsvinder",
+        "points": 0
+      },
+      {
+        "text": "En chance til",
+        "points": 0
+      },
+      {
+        "text": "Et rigtigt menneske",
+        "points": 0
+      },
+      {
+        "text": "Fædre & mødre",
+        "points": 0
+      },
+      {
+        "text": "Jolly Roger",
+        "points": 0
+      },
+      {
+        "text": "Kollision",
+        "points": 0
+      },
+      {
+        "text": "Kærlighed på film",
+        "points": 0
+      },
+      {
+        "text": "Max",
+        "points": 0
+      },
+      {
+        "text": "Min fynske barndom",
+        "points": 0
+      },
+      {
+        "text": "Mørke",
+        "points": 0
+      },
+      {
+        "text": "Parterapi",
+        "points": 0
+      },
+      {
+        "text": "Reconstruction",
+        "points": 0
+      },
+      {
+        "text": "Rembrandt",
+        "points": 0
+      },
+      {
+        "text": "Skytten",
+        "points": 0
+      },
+      {
+        "text": "The Whistleblower",
+        "points": 0
+      },
+      {
+        "text": "Ved verdens ende",
+        "points": 0
+      }
+    ]
+  },
+  {
+    "id": 19,
+    "title": "KARAKTERER I OLSEN-BANDEN",
+    "description": "Navn på karakterer fra de 14 Olsen-banden-film. Navne eller øgenavne som er blevet nævnt i filmene",
+    "maxPoints": 100,
+    "answers": [
+      {
+        "text": "Egon",
+        "points": 91
+      },
+      {
+        "text": "Benny",
+        "points": 81
+      },
+      {
+        "text": "Kjeld",
+        "points": 72
+      },
+      {
+        "text": "Yvonne",
+        "points": 72
+      },
+      {
+        "text": "Børge",
+        "points": 47
+      },
+      {
+        "text": "Dynamit-Harry",
+        "points": 27
+      },
+      {
+        "text": "Bøffen",
+        "points": 17
+      },
+      {
+        "text": "Kriminalassistent Jensen",
+        "points": 9
+      },
+      {
+        "text": "Kriminalassistent Mortensen",
+        "points": 5
+      },
+      {
+        "text": "Kriminalbetjent Holm",
+        "points": 5
+      },
+      {
+        "text": "Fie",
+        "points": 4
+      },
+      {
+        "text": "Bang-Johansen",
+        "points": 2
+      },
+      {
+        "text": "Betterøv",
+        "points": 2
+      },
+      {
+        "text": "Godtfredsen",
+        "points": 2
+      },
+      {
+        "text": "Hallandsen",
+        "points": 2
+      },
+      {
+        "text": "Holm-Hansen",
+        "points": 2
+      },
+      {
+        "text": "Birger",
+        "points": 1
+      },
+      {
+        "text": "Knægten",
+        "points": 1
+      },
+      {
+        "text": "Kongen",
+        "points": 1
+      },
+      {
+        "text": "Ragna",
+        "points": 1
+      },
+      {
+        "text": "Alf",
+        "points": 0
+      },
+      {
+        "text": "Allerslev",
+        "points": 0
+      },
+      {
+        "text": "Bodil Hansen",
+        "points": 0
+      },
+      {
+        "text": "Brian",
+        "points": 0
+      },
+      {
+        "text": "Brodersen",
+        "points": 0
+      },
+      {
+        "text": "Caroline Hansen",
+        "points": 0
+      },
+      {
+        "text": "Christian IV",
+        "points": 0
+      },
+      {
+        "text": "Connie",
+        "points": 0
+      },
+      {
+        "text": "Den sorte Baron",
+        "points": 0
+      },
+      {
+        "text": "Frits",
+        "points": 0
+      },
+      {
+        "text": "Frk. Jokumsen",
+        "points": 0
+      },
+      {
+        "text": "Fru Hansen",
+        "points": 0
+      },
+      {
+        "text": "Fru Jensen",
+        "points": 0
+      },
+      {
+        "text": "Fru Sørensen",
+        "points": 0
+      },
+      {
+        "text": "Fru V.H.P. Christensen",
+        "points": 0
+      },
+      {
+        "text": "Georg",
+        "points": 0
+      },
+      {
+        "text": "Grise-Hansen",
+        "points": 0
+      },
+      {
+        "text": "Hansen",
+        "points": 0
+      },
+      {
+        "text": "Helmer",
+        "points": 0
+      },
+      {
+        "text": "Henrik Holm-Hansen",
+        "points": 0
+      },
+      {
+        "text": "Herman",
+        "points": 0
+      },
+      {
+        "text": "Hoffman",
+        "points": 0
+      },
+      {
+        "text": "Hr. Jørgensen",
+        "points": 0
+      },
+      {
+        "text": "Hr. Larsen",
+        "points": 0
+      },
+      {
+        "text": "Hr. Monberg",
+        "points": 0
+      },
+      {
+        "text": "Hr. Thorsen",
+        "points": 0
+      },
+      {
+        "text": "Hubert",
+        "points": 0
+      },
+      {
+        "text": "Jan Petersen",
+        "points": 0
+      },
+      {
+        "text": "Jens",
+        "points": 0
+      },
+      {
+        "text": "Joachim",
+        "points": 0
+      },
+      {
+        "text": "Johan",
+        "points": 0
+      },
+      {
+        "text": "John Morgan Rockefeller Holm Hansen Jr.",
+        "points": 0
+      },
+      {
+        "text": "Karina",
+        "points": 0
+      },
+      {
+        "text": "Karl-Heinz Hutzelsieder",
+        "points": 0
+      },
+      {
+        "text": "Knut",
+        "points": 0
+      },
+      {
+        "text": "Købmand Quist",
+        "points": 0
+      },
+      {
+        "text": "Könich",
+        "points": 0
+      },
+      {
+        "text": "Lensbaron Ulrik Christian Frederik Løvenwold",
+        "points": 0
+      },
+      {
+        "text": "Lille-Kjeld",
+        "points": 0
+      },
+      {
+        "text": "Mads Femøre",
+        "points": 0
+      },
+      {
+        "text": "Mathias Gali",
+        "points": 0
+      },
+      {
+        "text": "Menig 667345",
+        "points": 0
+      },
+      {
+        "text": "Mester Hansen",
+        "points": 0
+      },
+      {
+        "text": "Mogens Hansen",
+        "points": 0
+      },
+      {
+        "text": "Niels Peter Madsen",
+        "points": 0
+      },
+      {
+        "text": "Olav",
+        "points": 0
+      },
+      {
+        "text": "Revisor Jensen",
+        "points": 0
+      },
+      {
+        "text": "Rico",
+        "points": 0
+      },
+      {
+        "text": "Roderic",
+        "points": 0
+      },
+      {
+        "text": "Ruth Hansen",
+        "points": 0
+      },
+      {
+        "text": "Serafimo Mozarella",
+        "points": 0
+      },
+      {
+        "text": "Sheiken af Abradan",
+        "points": 0
+      },
+      {
+        "text": "Sonja",
+        "points": 0
+      },
+      {
+        "text": "Suzanne",
+        "points": 0
+      },
+      {
+        "text": "Ulla",
+        "points": 0
+      },
+      {
+        "text": "Ziegelhofer",
+        "points": 0
+      },
+      {
+        "text": "Øjvind",
+        "points": 0
+      }
+    ]
+  },
+  {
+    "id": 20,
+    "title": "Østater",
+    "description": "Lande som betegnes som en østat",
+    "maxPoints": 100,
+    "answers": [
+      {
+        "text": "Island",
+        "points": 45
+      },
+      {
+        "text": "Storbritannien",
+        "points": 42
+      },
+      {
+        "text": "Japan",
+        "points": 36
+      },
+      {
+        "text": "New Zealand",
+        "points": 33
+      },
+      {
+        "text": "Irland",
+        "points": 28
+      },
+      {
+        "text": "Cuba",
+        "points": 25
+      },
+      {
+        "text": "Madagaskar",
+        "points": 20
+      },
+      {
+        "text": "Malta",
+        "points": 20
+      },
+      {
+        "text": "Cypern",
+        "points": 19
+      },
+      {
+        "text": "Indonesien",
+        "points": 17
+      },
+      {
+        "text": "Sri Lanka",
+        "points": 13
+      },
+      {
+        "text": "Filippinerne",
+        "points": 12
+      },
+      {
+        "text": "Jamaica",
+        "points": 10
+      },
+      {
+        "text": "Haiti",
+        "points": 9
+      },
+      {
+        "text": "Maldiverne",
+        "points": 9
+      },
+      {
+        "text": "Fiji",
+        "points": 8
+      },
+      {
+        "text": "Seychellerne",
+        "points": 7
+      },
+      {
+        "text": "Bahamas",
+        "points": 6
+      },
+      {
+        "text": "Brunei",
+        "points": 3
+      },
+      {
+        "text": "Kap Verde",
+        "points": 3
+      },
+      {
+        "text": "Trinidad og Tobago",
+        "points": 3
+      },
+      {
+        "text": "Den Dominikanske Republik",
+        "points": 2
+      },
+      {
+        "text": "Mauritius",
+        "points": 2
+      },
+      {
+        "text": "Samoa",
+        "points": 2
+      },
+      {
+        "text": "Singapore",
+        "points": 2
+      },
+      {
+        "text": "Barbados",
+        "points": 1
+      },
+      {
+        "text": "Dominica",
+        "points": 1
+      },
+      {
+        "text": "Kiribati",
+        "points": 1
+      },
+      {
+        "text": "Marshalløerne",
+        "points": 1
+      },
+      {
+        "text": "Nauru",
+        "points": 1
+      },
+      {
+        "text": "Papua Ny Guinea",
+        "points": 1
+      },
+      {
+        "text": "Saint Kitts og Nevis",
+        "points": 1
+      },
+      {
+        "text": "Tonga",
+        "points": 1
+      },
+      {
+        "text": "Tuvalu",
+        "points": 1
+      },
+      {
+        "text": "Antigua og Barbuda",
+        "points": 0
+      },
+      {
+        "text": "Bahrain",
+        "points": 0
+      },
+      {
+        "text": "Comorerne",
+        "points": 0
+      },
+      {
+        "text": "Grenada",
+        "points": 0
+      },
+      {
+        "text": "Mikronesien",
+        "points": 0
+      },
+      {
+        "text": "Palau",
+        "points": 0
+      },
+      {
+        "text": "Saint Lucia",
+        "points": 0
+      },
+      {
+        "text": "Saint Vincent og Grenadinerne",
+        "points": 0
+      },
+      {
+        "text": "Salomonøerne",
+        "points": 0
+      },
+      {
+        "text": "São Tomé og Príncipe",
+        "points": 0
+      },
+      {
+        "text": "Vanuatu",
+        "points": 0
+      },
+      {
+        "text": "Østtimor",
+        "points": 0
+      }
+    ]
+  },
+  {
+    "id": 21,
+    "title": "MINISTERPOSTER",
+    "description": "Ministerposter, der fandtes i regeringen pr. 1. januar 2024",
+    "maxPoints": 100,
+    "answers": [
+      {
+        "text": "Statsminister",
+        "points": 82
+      },
+      {
+        "text": "Udenrigsminister",
+        "points": 74
+      },
+      {
+        "text": "Forsvarsminister",
+        "points": 54
+      },
+      {
+        "text": "Finansminister",
+        "points": 51
+      },
+      {
+        "text": "Sundhedsminister",
+        "points": 48
+      },
+      {
+        "text": "Økonomiminister",
+        "points": 46
+      },
+      {
+        "text": "Kirkeminister",
+        "points": 45
+      },
+      {
+        "text": "Undervisningsminister",
+        "points": 41
+      },
+      {
+        "text": "Indenrigsminister",
+        "points": 38
+      },
+      {
+        "text": "Justitsminister",
+        "points": 37
+      },
+      {
+        "text": "Miljøminister",
+        "points": 37
+      },
+      {
+        "text": "Kulturminister",
+        "points": 36
+      },
+      {
+        "text": "Socialminister",
+        "points": 30
+      },
+      {
+        "text": "Skatteminister",
+        "points": 27
+      },
+      {
+        "text": "Minister for ligestilling",
+        "points": 26
+      },
+      {
+        "text": "Landbrugsminister",
+        "points": 24
+      },
+      {
+        "text": "Transportminister",
+        "points": 24
+      },
+      {
+        "text": "Ældreminister",
+        "points": 23
+      },
+      {
+        "text": "Klimaminister",
+        "points": 23
+      },
+      {
+        "text": "Fødevareminister",
+        "points": 18
+      },
+      {
+        "text": "Erhvervsminister",
+        "points": 16
+      },
+      {
+        "text": "Børneminister",
+        "points": 15
+      },
+      {
+        "text": "Integrationsminister",
+        "points": 15
+      },
+      {
+        "text": "Boligminister",
+        "points": 14
+      },
+      {
+        "text": "Uddannelsesminister",
+        "points": 13
+      },
+      {
+        "text": "Beskæftigelsesminister",
+        "points": 11
+      },
+      {
+        "text": "Forskningsminister",
+        "points": 8
+      },
+      {
+        "text": "Energiminister",
+        "points": 8
+      },
+      {
+        "text": "Udlændingeminister",
+        "points": 7
+      },
+      {
+        "text": "Fiskeriminister",
+        "points": 7
+      },
+      {
+        "text": "Digitaliseringsminister",
+        "points": 7
+      },
+      {
+        "text": "Vicestatsminister",
+        "points": 6
+      },
+      {
+        "text": "Minister for udviklingssamarbejde",
+        "points": 4
+      },
+      {
+        "text": "Forsyningsminister",
+        "points": 3
+      },
+      {
+        "text": "Minister for byer",
+        "points": 3
+      },
+      {
+        "text": "Minister for landdistrikter",
+        "points": 3
+      },
+      {
+        "text": "Minister for nordisk samarbejde",
+        "points": 3
+      },
+      {
+        "text": "Minister for global klimapolitik",
+        "points": 0
+      }
+    ]
+  },
+  {
+    "id": 22,
+    "title": "GOLFSTATER",
+    "description": "De lande, som grænser op til Den Persiske Golf, samt de amerikanske og mexicanske delstater, der grænser op til Den Mexicanske Golf",
+    "maxPoints": 100,
+    "answers": [
+      {
+        "text": "Texas",
+        "points": 21
+      },
+      {
+        "text": "Iran",
+        "points": 20
+      },
+      {
+        "text": "Saudi-Arabien",
+        "points": 16
+      },
+      {
+        "text": "Irak",
+        "points": 15
+      },
+      {
+        "text": "Forenede Arabiske Emirater",
+        "points": 12
+      },
+      {
+        "text": "Louisiana",
+        "points": 12
+      },
+      {
+        "text": "Kuwait",
+        "points": 10
+      },
+      {
+        "text": "Mississippi",
+        "points": 7
+      },
+      {
+        "text": "Oman",
+        "points": 7
+      },
+      {
+        "text": "Qatar",
+        "points": 7
+      },
+      {
+        "text": "Alabama",
+        "points": 5
+      },
+      {
+        "text": "Bahrain",
+        "points": 3
+      },
+      {
+        "text": "Yucatán",
+        "points": 2
+      },
+      {
+        "text": "Campeche",
+        "points": 0
+      },
+      {
+        "text": "Quintana Roo",
+        "points": 0
+      },
+      {
+        "text": "Tabasco",
+        "points": 0
+      },
+      {
+        "text": "Tamaulipas",
+        "points": 0
+      },
+      {
+        "text": "Veracruz",
+        "points": 0
+      }
+    ]
+  },
+  {
+    "id": 23,
+    "title": "MODSTANDERE I CHAMPIONS LEAGUE",
+    "description": "Klubber som danske klubber har mødt i Champions League gruppespil og frem, siden turneringens første udgave i 1992 til og med 2023/24",
+    "maxPoints": 100,
+    "answers": [
+      {
+        "text": "Manchester United",
+        "points": 45
+      },
+      {
+        "text": "Manchester City",
+        "points": 35
+      },
+      {
+        "text": "Barcelona",
+        "points": 34
+      },
+      {
+        "text": "Bayern München",
+        "points": 29
+      },
+      {
+        "text": "Real Madrid",
+        "points": 18
+      },
+      {
+        "text": "Liverpool",
+        "points": 17
+      },
+      {
+        "text": "Ajax",
+        "points": 15
+      },
+      {
+        "text": "Galatasaray",
+        "points": 14
+      },
+      {
+        "text": "Chelsea",
+        "points": 11
+      },
+      {
+        "text": "Dortmund",
+        "points": 7
+      },
+      {
+        "text": "Juventus",
+        "points": 7
+      },
+      {
+        "text": "Porto",
+        "points": 4
+      },
+      {
+        "text": "Celtic",
+        "points": 3
+      },
+      {
+        "text": "Club Brugge",
+        "points": 3
+      },
+      {
+        "text": "Benfica",
+        "points": 2
+      },
+      {
+        "text": "Panathinaikos",
+        "points": 2
+      },
+      {
+        "text": "Sevilla",
+        "points": 2
+      },
+      {
+        "text": "Shakhtar Donetsk",
+        "points": 2
+      },
+      {
+        "text": "Leicester City",
+        "points": 1
+      },
+      {
+        "text": "Atalanta",
+        "points": 0
+      },
+      {
+        "text": "Nantes",
+        "points": 0
+      },
+      {
+        "text": "Rubin Kazan",
+        "points": 0
+      },
+      {
+        "text": "Villarreal",
+        "points": 0
+      }
+    ]
+  },
+  {
+    "id": 24,
+    "title": "MEST VÆRDIFULDE BRANDS",
+    "description": "Navne på de 100 mest værdifulde brands ifølge konsulentfirmaet Interbrands liste fra 2023",
+    "maxPoints": 100,
+    "answers": [
+      {
+        "text": "Apple",
+        "points": 54
+      },
+      {
+        "text": "Coca-Cola",
+        "points": 44
+      },
+      {
+        "text": "Microsoft",
+        "points": 37
+      },
+      {
+        "text": "Tesla",
+        "points": 35
+      },
+      {
+        "text": "LEGO",
+        "points": 24
+      },
+      {
+        "text": "Nike",
+        "points": 24
+      },
+      {
+        "text": "Google",
+        "points": 22
+      },
+      {
+        "text": "Adidas",
+        "points": 20
+      },
+      {
+        "text": "McDonald's",
+        "points": 20
+      },
+      {
+        "text": "Pepsi",
+        "points": 19
+      },
+      {
+        "text": "Samsung",
+        "points": 19
+      },
+      {
+        "text": "Facebook",
+        "points": 16
+      },
+      {
+        "text": "Amazon",
+        "points": 15
+      },
+      {
+        "text": "Louis Vuitton",
+        "points": 15
+      },
+      {
+        "text": "Gucci",
+        "points": 13
+      },
+      {
+        "text": "Mercedes-Benz",
+        "points": 12
+      },
+      {
+        "text": "Volkswagen / Folkevogn",
+        "points": 12
+      },
+      {
+        "text": "Nestlé",
+        "points": 11
+      },
+      {
+        "text": "Audi",
+        "points": 9
+      },
+      {
+        "text": "BMW",
+        "points": 8
+      },
+      {
+        "text": "Chanel",
+        "points": 8
+      },
+      {
+        "text": "Ford",
+        "points": 8
+      },
+      {
+        "text": "Sony",
+        "points": 8
+      },
+      {
+        "text": "H&M",
+        "points": 7
+      },
+      {
+        "text": "Ikea",
+        "points": 7
+      },
+      {
+        "text": "Toyota",
+        "points": 6
+      },
+      {
+        "text": "Dior / Christian Dior",
+        "points": 4
+      },
+      {
+        "text": "Disney",
+        "points": 4
+      },
+      {
+        "text": "Hermès",
+        "points": 4
+      },
+      {
+        "text": "Prada",
+        "points": 4
+      },
+      {
+        "text": "Heineken",
+        "points": 3
+      },
+      {
+        "text": "IBM",
+        "points": 3
+      },
+      {
+        "text": "Kellogg's",
+        "points": 3
+      },
+      {
+        "text": "Netflix",
+        "points": 3
+      },
+      {
+        "text": "Porsche",
+        "points": 3
+      },
+      {
+        "text": "Siemens",
+        "points": 3
+      },
+      {
+        "text": "Cartier",
+        "points": 2
+      },
+      {
+        "text": "eBay",
+        "points": 2
+      },
+      {
+        "text": "Huawei",
+        "points": 2
+      },
+      {
+        "text": "Philips",
+        "points": 2
+      },
+      {
+        "text": "Red Bull",
+        "points": 2
+      },
+      {
+        "text": "UPS",
+        "points": 2
+      },
+      {
+        "text": "Budweiser",
+        "points": 1
+      },
+      {
+        "text": "Burberry",
+        "points": 1
+      },
+      {
+        "text": "Canon",
+        "points": 1
+      },
+      {
+        "text": "Colgate",
+        "points": 1
+      },
+      {
+        "text": "GE / General Electric",
+        "points": 1
+      },
+      {
+        "text": "HP / Hewlett-Packard",
+        "points": 1
+      },
+      {
+        "text": "Hyundai",
+        "points": 1
+      },
+      {
+        "text": "Intel",
+        "points": 1
+      },
+      {
+        "text": "Nescafe",
+        "points": 1
+      },
+      {
+        "text": "Nespresso",
+        "points": 1
+      },
+      {
+        "text": "Nintendo",
+        "points": 1
+      },
+      {
+        "text": "Spotify",
+        "points": 1
+      },
+      {
+        "text": "Tiffany & Co. / Tiffany's",
+        "points": 1
+      },
+      {
+        "text": "Visa",
+        "points": 1
+      },
+      {
+        "text": "3M",
+        "points": 0
+      },
+      {
+        "text": "Accenture",
+        "points": 0
+      },
+      {
+        "text": "Adobe",
+        "points": 0
+      },
+      {
+        "text": "Airbnb",
+        "points": 0
+      },
+      {
+        "text": "Allianz",
+        "points": 0
+      },
+      {
+        "text": "American Express",
+        "points": 0
+      },
+      {
+        "text": "AXA",
+        "points": 0
+      },
+      {
+        "text": "Caterpillar / CAT",
+        "points": 0
+      },
+      {
+        "text": "Cisco",
+        "points": 0
+      },
+      {
+        "text": "Citi / Citigroup",
+        "points": 0
+      },
+      {
+        "text": "Corona",
+        "points": 0
+      },
+      {
+        "text": "Danone",
+        "points": 0
+      },
+      {
+        "text": "DHL",
+        "points": 0
+      },
+      {
+        "text": "FedEx",
+        "points": 0
+      },
+      {
+        "text": "Ferrari",
+        "points": 0
+      },
+      {
+        "text": "Gillette",
+        "points": 0
+      },
+      {
+        "text": "Goldman Sachs",
+        "points": 0
+      },
+      {
+        "text": "Hennessy",
+        "points": 0
+      },
+      {
+        "text": "Hewlett-Packard Enterprise",
+        "points": 0
+      },
+      {
+        "text": "Honda",
+        "points": 0
+      },
+      {
+        "text": "HSBC",
+        "points": 0
+      },
+      {
+        "text": "Instagram",
+        "points": 0
+      },
+      {
+        "text": "J.P. Morgan",
+        "points": 0
+      },
+      {
+        "text": "Jack Daniel's",
+        "points": 0
+      },
+      {
+        "text": "Johnson&Johnson",
+        "points": 0
+      },
+      {
+        "text": "KFC / Kentucky Fried Chicken",
+        "points": 0
+      },
+      {
+        "text": "Kia",
+        "points": 0
+      },
+      {
+        "text": "LinkedIn",
+        "points": 0
+      },
+      {
+        "text": "L'Oréal",
+        "points": 0
+      },
+      {
+        "text": "Mastercard",
+        "points": 0
+      },
+      {
+        "text": "Morgan Stanley",
+        "points": 0
+      },
+      {
+        "text": "Nissan",
+        "points": 0
+      },
+      {
+        "text": "Oracle",
+        "points": 0
+      },
+      {
+        "text": "Pampers",
+        "points": 0
+      },
+      {
+        "text": "Panasonic",
+        "points": 0
+      },
+      {
+        "text": "PayPal",
+        "points": 0
+      },
+      {
+        "text": "Salesforce",
+        "points": 0
+      },
+      {
+        "text": "Santander",
+        "points": 0
+      },
+      {
+        "text": "SAP",
+        "points": 0
+      },
+      {
+        "text": "Sephora",
+        "points": 0
+      },
+      {
+        "text": "Starbucks",
+        "points": 0
+      },
+      {
+        "text": "Xiaomi",
+        "points": 0
+      },
+      {
+        "text": "YouTube",
+        "points": 0
+      },
+      {
+        "text": "Zara",
+        "points": 0
+      }
+    ]
+  }
+];
+
+
+const STORAGE_KEY = 'jo-faerre-jo-bedre.game.v1';
+const PER_ROUND = 4;
+function freshGame() {
+  return { version: 1, current: 0, names: ['Hold 1', 'Hold 2'], duration: 8, scores: questions.map(() => [null, null]), revealed: questions.map(() => []), lastTeam: questions.map(() => null) };
+}
+function validPoints(value, max = 100) {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= max;
+}
+function restoreGame(raw) {
+  const state = freshGame();
+  if (!raw || raw.version !== 1) return state;
+  if (Number.isInteger(raw.current) && raw.current >= 0 && raw.current < questions.length) state.current = raw.current;
+  state.names = state.names.map((fallback, i) => typeof raw.names?.[i] === 'string' && raw.names[i].trim() ? raw.names[i].trim().slice(0, 28) : fallback);
+  if ([2, 4, 8].includes(raw.duration)) state.duration = raw.duration;
+  state.scores = questions.map((q, i) => [0, 1].map(team => {
+    const row = raw.scores?.[i]?.[team];
+    return row && validPoints(row.points, q.maxPoints) ? { points: row.points, answer: typeof row.answer === 'string' ? row.answer.slice(0, 200) : 'Manuelt justeret', kind: ['correct', 'wrong', 'manual'].includes(row.kind) ? row.kind : 'manual' } : null;
+  }));
+  state.lastTeam = state.scores.map((row, i) => {
+    const team = raw.lastTeam?.[i];
+    if ((team === 0 || team === 1) && row[team]) return team;
+    return row[1] ? 1 : row[0] ? 0 : null;
+  });
+  state.revealed = questions.map((q, i) => Array.isArray(raw.revealed?.[i]) ? [...new Set(raw.revealed[i].filter(text => q.answers.some(a => a.text === text)))] : []);
+  return state;
+}
+function loadGame(storage) {
+  try { return restoreGame(JSON.parse(storage.getItem(STORAGE_KEY))); }
+  catch { return freshGame(); }
+}
+function saveGame(storage, state) {
+  try { storage.setItem(STORAGE_KEY, JSON.stringify(state)); return true; }
+  catch { return false; }
+}
+function setScore(state, question, team, result) {
+  if (!questions[question] || ![0, 1].includes(team) || (result !== null && !validPoints(result.points, questions[question].maxPoints))) throw new Error('Ugyldig score');
+  const next = structuredClone(state);
+  next.scores[question][team] = result;
+  next.lastTeam[question] = result ? team : next.scores[question][1 - team] ? 1 - team : null;
+  if (result?.kind === 'correct' && !next.revealed[question].includes(result.answer)) next.revealed[question].push(result.answer);
+  return next;
+}
+function totals(state, round = null) {
+  const rows = round === null ? state.scores : state.scores.slice(round * PER_ROUND, (round + 1) * PER_ROUND);
+  return [0, 1].map(team => rows.reduce((sum, row) => sum + (row[team]?.points ?? 0), 0));
+}
+function completed(state) { return state.scores.filter(row => row.every(value => value !== null)).length; }
+
+// Progress measures the full maxPoints-to-zero countdown, regardless of the answer.
+// Scores are whole numbers with 0 <= targetPoints <= maxPoints.
+function countdownValue(maxPoints, targetPoints, progress) {
+  const position = Math.min(1, Math.max(0, progress));
+
+  // Every answer follows the same descent, slowing as the counter approaches zero.
+  // Higher scores stop earlier instead of stretching a short drop to the full duration.
+  const remaining = (1 - position) ** 1.4;
+  const value = Math.ceil(maxPoints * remaining);
+
+  return Math.min(maxPoints, Math.max(targetPoints, value));
+}
+
+
+
+
+
+const $ = selector => document.querySelector(selector);
+const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+const icons = {
+  menu: '<path d="M3 5h18M3 12h18M3 19h18"/>',
+  team: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a6 5 0 0 1 6-5h2a6 5 0 0 1 6 5v1M16 5a3.5 3.5 0 0 1 0 6.5M18 14a5 5 0 0 1 4 5v1"/>',
+  cloud: '<path d="M6 18a5 5 0 0 1-1-10 7 7 0 0 1 13 1 4.5 4.5 0 0 1 0 9M9 16l2 2 4-5"/>',
+  alert: '<circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/>',
+  bars: '<path d="M5 4v16M12 9v11M19 14v6"/>',
+  arrow: '<path d="m9 5 7 7-7 7"/>',
+  back: '<path d="m15 5-7 7 7 7"/>',
+  check: '<path d="m5 12 4 4L19 6"/>',
+  close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  trophy: '<path d="M8 3h8v6a4 4 0 0 1-8 0V3ZM8 5H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4M12 13v5m-4 3h8m-7-3h6"/>',
+  settings: '<path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .6-1.5 1-1.5 2m0 3h.01"/>',
+  expand: '<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>',
+  undo: '<path d="M3 10h11a6 6 0 0 1 0 12M3 10l5-5m-5 5 5 5" transform="translate(0 -2)"/>',
+  reset: '<path d="M3 10a9 9 0 1 1 1 7M3 4v6h6"/>',
+  play: '<path d="m9 5 11 7-11 7Z"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+};
+const icon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name] || icons.bars}</svg>`;
+const number = n => String(n).padStart(2, '0');
+const title = q => q.title === q.title.toLocaleUpperCase('da-DK') ? q.title.charAt(0) + q.title.slice(1).toLocaleLowerCase('da-DK') : q.title;
+let storage;
+try { storage = window.localStorage; } catch { /* In-memory play remains available. */ }
+let state = loadGame(storage);
+let previous = null;
+let selected = ['', ''];
+let saved = Boolean(storage);
+let toastTimer;
+let returnFocus;
+let pending = null;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const busy = () => pending !== null;
+const disabled = condition => condition ? 'disabled' : '';
+
+function notify(message) {
+  $('#toast').textContent = message;
+  $('#toast').classList.add('visible');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('#toast').classList.remove('visible'), 3500);
+}
+function commit(next, undoable = true) {
+  if (undoable) previous = structuredClone(state);
+  state = next;
+  saved = saveGame(storage, state);
+  render();
+}
+const mobile = matchMedia('(max-width: 760px)');
+const desktop = matchMedia('(min-width: 1001px)');
+let expanded = desktop.matches;
+const themeKey = 'jo-faerre-jo-bedre.theme';
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  $('meta[name="theme-color"]').content = theme === 'light' ? '#ededf0' : '#101010';
+}
+try { applyTheme(storage?.getItem(themeKey) === 'light' ? 'light' : 'dark'); }
+catch { applyTheme('dark'); }
+window.addEventListener('storage', event => {
+  if (event.storageArea !== storage || event.key !== themeKey) return;
+  const theme = event.newValue === 'light' ? 'light' : 'dark';
+  applyTheme(theme);
+  if ($('#theme')) $('#theme').value = theme;
+});
+
+function setMenu(open) {
+  expanded = open;
+  const overlay = expanded && mobile.matches;
+  $('.shell').dataset.expanded = expanded;
+  $('main').inert = overlay;
+  $('.sidebar').inert = mobile.matches && !expanded;
+  for (const button of document.querySelectorAll('[data-action="menu"]')) {
+    button.setAttribute('aria-expanded', expanded);
+    button.setAttribute('aria-label', expanded ? 'Luk menu' : 'Åbn menu');
+  }
+}
+function resizeMenu() { setMenu(desktop.matches); }
+mobile.addEventListener('change', resizeMenu);
+desktop.addEventListener('change', resizeMenu);
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && expanded && !$('#dialog').open && (mobile.matches || event.target.closest('.sidebar'))) {
+    setMenu(false);
+    $(mobile.matches ? '.mobile-menu' : '.menu-toggle').focus();
+  }
+});
+
+function roundMarkup() {
+  const dice = [[4], [0,8], [0,4,8], [0,2,6,8], [0,2,4,6,8], [0,2,3,5,6,8]];
+  return dice.map((dots, r) => {
+    const start = r * PER_ROUND;
+    const done = state.scores.slice(start, start + PER_ROUND).filter(row => row.every(Boolean)).length;
+    const active = Math.floor(state.current / PER_ROUND) === r;
+    const label = `Runde ${r + 1} · ${done} af ${PER_ROUND} besvaret`;
+    return `<button class="nav-item round-button" data-action="round" data-round="${r}" aria-label="${label}" title="${label}" ${disabled(busy())} ${active ? 'aria-current="step"' : ''}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5" stroke="currentColor" stroke-width="1.6" fill="none"/>
+        ${dots.map(d => `<circle cx="${8 + (d % 3) * 4}" cy="${8 + Math.floor(d / 3) * 4}" r="1.35" fill="currentColor"/>`).join('')}
+      </svg><span>Runde ${r + 1}</span><small>${done === PER_ROUND ? icon('check') : `${done} / ${PER_ROUND}`}</small>
+    </button>`;
+  }).join('');
+}
+function sidebarMarkup(done) {
+  return `<aside class="sidebar" id="round-menu" aria-label="Spilmenu">
+    <div class="brand-row">
+      <button class="brand" data-action="home" aria-label="Jo færre jo bedre, første spørgsmål" title="Jo færre jo bedre">${icon('bars')}<span>Jo færre jo bedre</span></button>
+      <button class="menu-toggle" data-action="menu" aria-controls="round-menu">${icon('back')}</button>
+    </div>
+    <div class="menu-scroll">
+      <nav aria-label="Quizrunder">${roundMarkup()}</nav>
+      <div class="progress">
+        <label for="progress">Besvaret <span>${done} af ${questions.length}</span></label>
+        <progress id="progress" value="${done}" max="${questions.length}"></progress>
+      </div>
+      <div class="menu-bottom">
+        <button class="nav-item" data-action="rules" aria-label="Sådan spiller I" title="Sådan spiller I">${icon('help')}<span>Sådan spiller I</span></button>
+        <button class="nav-item" data-action="settings" aria-label="Indstillinger" title="Indstillinger" ${disabled(busy())}>${icon('settings')}<span>Indstillinger</span></button>
+        <div class="storage-state ${saved ? '' : 'storage-error'}" title="${saved ? 'Spillet gemmes i denne browser' : 'Spillet kan ikke gemmes i denne browser'}">
+          ${icon(saved ? 'cloud' : 'alert')}<span>${saved ? 'Gemmes automatisk' : 'Spillet er ikke gemt'}</span>
+        </div>
+      </div>
+    </div>
+  </aside><button class="scrim" data-action="menu" tabindex="-1" aria-hidden="true"></button>`;
+}
+function scoreColumn(maxPoints) {
+  const team = pending?.team ?? state.lastTeam[state.current];
+  const result = pending?.result ?? state.scores[state.current][team];
+  const score = pending?.value ?? result?.points;
+  const mode = pending ? 'revealing' : result?.kind ?? 'waiting';
+  // The first line is at the bottom, so line n represents point n + 1.
+  const lines = Array.from({ length: maxPoints }, (_, i) =>
+    i < (score ?? 0) ? '<i class="lit"></i>' : '<i></i>'
+  ).join('');
+  return `<section class="reveal-stage ${mode}" aria-label="Fælles pointsøjle">
+    <header class="stage-heading">
+      <h2>${team === null ? 'Point for svaret' : escape(state.names[team])}</h2>
+      ${result ? `<span title="${escape(result.answer)}">${escape(result.answer)}</span>` : ''}
+    </header>
+    <div class="score-column" aria-hidden="true">
+      <div class="column-scale"><span>100</span><span>75</span><span>50</span><span>25</span><span>0</span></div>
+      <div class="column-lines" id="level">${lines}</div>
+      <div class="score-readout"><strong id="score">${score ?? '–'}</strong>point</div>
+    </div>
+  </section>`;
+}
+
+function teamMarkup(team, total) {
+  const q = questions[state.current];
+  const result = state.scores[state.current][team];
+  const animation = pending?.team === team ? pending : null;
+  const mode = animation ? 'revealing' : result?.kind ?? 'waiting';
+  const opts = q.answers.slice().sort((a, b) => a.text.localeCompare(b.text, 'da')).map(a =>
+    `<option value="${escape(a.text)}" ${selected[team] === a.text ? 'selected' : ''}>${escape(a.text)}</option>`
+  ).join('');
+  const shownAnswer = animation?.result.answer ?? result?.answer;
+  const name = escape(state.names[team]);
+  return `<article id="team-card-${team}" class="team-card ${mode}" aria-labelledby="team-name-${team}">
+    <header class="team-heading">
+      ${icon('team')}<h2 id="team-name-${team}" title="${name}">${name}</h2>
+      <span class="team-total">I alt <strong>${total} pt</strong></span>
+    </header>
+    <div class="team-result">
+      <p class="answer-label" title="${escape(shownAnswer ?? '')}">${shownAnswer ? escape(shownAnswer) : 'Afventer svar'}</p>
+      <span class="answer-score">${animation ? 'Afslører…' : result ? `<strong>${result.points}</strong> point` : '–'}</span>
+    </div>
+    <div class="team-controls">
+      <label class="sr-only" for="answer-${team}">Svar for ${name}</label>
+      <select id="answer-${team}" data-team="${team}" ${disabled(Boolean(animation))}>
+        <option value="">Vælg svar (${q.answers.length} muligheder)</option>${opts}
+      </select>
+      <div class="answer-actions">
+        <button class="button primary" data-action="${animation ? 'skip' : 'reveal'}" data-team="${team}" ${disabled(!animation && (busy() || !selected[team]))}>${icon(animation ? 'arrow' : 'play')}${animation ? 'Vis point nu' : 'Afslør point'}</button>
+        <button class="button wrong-button" data-action="wrong" data-team="${team}" ${disabled(busy())}>${icon('close')}Forkert svar</button>
+      </div>
+    </div>
+  </article>`;
+}
+function render() {
+  const q = questions[state.current];
+  const total = totals(state);
+  const r = Math.floor(state.current / PER_ROUND);
+  const used = state.revealed[state.current].map(text => q.answers.find(a => a.text === text)).filter(Boolean).sort((a, b) => a.points - b.points);
+  const scroll = $('main')?.scrollTop ?? 0;
+  const menuScroll = $('.menu-scroll')?.scrollTop ?? 0;
+  $('#app').innerHTML = `<div class="shell" data-expanded="${expanded}">
+    ${sidebarMarkup(completed(state))}
+    <main>
+      <header class="page-header">
+        <div class="toolbar">
+          <button class="icon-button mobile-menu" data-action="menu" aria-controls="round-menu">${icon('menu')}</button>
+          <span class="breadcrumb">Runde ${r + 1} ${icon('arrow')} Spørgsmål ${state.current + 1} af ${questions.length}</span>
+          <div class="question-switch" role="group" aria-label="Spørgsmål i runden">
+            ${Array.from({ length: PER_ROUND }, (_, i) => {
+              const index = r * PER_ROUND + i;
+              const done = state.scores[index].every(Boolean);
+              return `<button data-action="question" data-index="${index}" class="${done ? 'answered' : ''}" ${disabled(busy())} aria-label="Gå til spørgsmål ${index + 1}${done ? ', besvaret' : ''}" ${state.current === index ? 'aria-current="step"' : ''}>${index + 1}</button>`;
+            }).join('')}
+          </div>
+          <button class="button scoreboard-button" data-action="scoreboard" aria-label="Pointtavle" title="Pointtavle" ${disabled(busy())}>${icon('trophy')}<span>Pointtavle</span></button>
+          <button class="icon-button" aria-label="Skift fuldskærm" title="Fuldskærm" data-action="fullscreen">${icon('expand')}</button>
+        </div>
+        <div class="question-heading">
+          <h1 id="question-title" tabindex="-1">${escape(title(q))}</h1>
+          <p>${escape(q.description)}</p>
+        </div>
+      </header>
+      <div class="game-board">
+        <section class="teams" aria-label="Holdenes svar">${teamMarkup(0, total[0])}${teamMarkup(1, total[1])}</section>
+        ${scoreColumn(q.maxPoints)}
+      </div>
+      <footer class="game-footer">
+        <div class="footer-tools">
+          <button class="icon-button" data-action="undo" ${disabled(!previous || busy())} title="Fortryd seneste ændring" aria-label="Fortryd seneste ændring">${icon('undo')}</button>
+          <button class="icon-button" data-action="reset-question" ${disabled(busy())} title="Nulstil spørgsmålet" aria-label="Nulstil spørgsmålet">${icon('reset')}</button>
+          <button class="duration" data-action="settings" title="Indstil tid til 0 point" ${disabled(busy())}>${icon('clock')}${state.duration} sek.</button>
+        </div>
+        ${used.length ? `<section class="revealed-row" aria-label="Afslørede svar"><h2>Afslørede svar</h2>${used.map(a => `<span class="answer-chip">${escape(a.text)}<b>${a.points}</b></span>`).join('')}</section>` : ''}
+        <button class="button previous-button" aria-label="Forrige spørgsmål" data-action="previous" ${disabled(busy() || state.current === 0)}>${icon('back')}<span>Forrige</span></button>
+        <button class="button primary next-button" data-action="next" ${disabled(busy())}>${state.current === questions.length - 1 ? 'Se resultatet' : 'Næste spørgsmål'}${icon('arrow')}</button>
+      </footer>
+    </main>
+  </div>`;
+  setMenu(expanded);
+  $('main').scrollTop = scroll;
+  $('.menu-scroll').scrollTop = menuScroll;
+}
+function navigate(index) {
+  if (busy()) return;
+  selected = ['', ''];
+  commit({ ...state, current: Math.min(questions.length - 1, Math.max(0, index)) }, false);
+  $('main').scrollTop = 0;
+  $('#question-title').focus({ preventScroll: true });
+  if (!reduced.matches) $('.question-heading').animate([{ opacity: .25, transform: 'translateY(6px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 240, easing: 'ease-out' });
+}
+function finish() {
+  if (!pending) return;
+  const { team, result, frame } = pending;
+  if (frame !== null) cancelAnimationFrame(frame);
+  pending = null;
+  const focused = document.activeElement;
+  const restore = focused?.matches('[data-action="skip"]') ? `[data-action="reveal"][data-team="${team}"]`
+    : focused?.matches('select[data-team]') ? `#${focused.id}` : null;
+  commit(setScore(state, state.current, team, result));
+  $('.reveal-stage').classList.add('reveal-arrived');
+  if (restore) $(restore).focus({ preventScroll: true });
+  $('#announcer').textContent = `${state.names[team]}: ${result.answer}, ${result.points} point.`;
+  if (result.points === 0) notify(`${state.names[team]} fandt et nulpointssvar!`);
+}
+function reveal(team, wrong = false) {
+  if (busy()) return;
+  const q = questions[state.current];
+  const answer = q.answers.find(a => a.text === selected[team]);
+  if (!wrong && !answer) return;
+  const result = wrong ? { points: q.maxPoints, answer: 'Forkert svar', kind: 'wrong' } : { points: answer.points, answer: answer.text, kind: 'correct' };
+  const item = { team, result, value: q.maxPoints, start: performance.now(), frame: null };
+  pending = item;
+  if (wrong || reduced.matches) return finish();
+  render();
+  $(`[data-action="skip"][data-team="${team}"]`).focus({ preventScroll: true });
+  $('.reveal-stage').scrollIntoView({ block: 'nearest' });
+  function tick(time) {
+    const progress = Math.min((time - item.start) / (state.duration * 1000), 1);
+    const value = countdownValue(q.maxPoints, result.points, progress);
+    if (value !== item.value) {
+      const lines = $('#level').children;
+      for (let i = value; i < item.value; i++) lines[i].classList.remove('lit');
+      item.value = value;
+      $('#score').textContent = value;
+    }
+    if (item.value === result.points) finish();
+    else item.frame = requestAnimationFrame(tick);
+  }
+  item.frame = requestAnimationFrame(tick);
+}
+function openDialog(name, heading, description, body, wide = false) {
+  returnFocus = document.activeElement;
+  const modal = $('#dialog');
+  modal.className = wide ? 'wide-dialog' : '';
+  modal.dataset.kind = name;
+  modal.innerHTML = `<header class="dialog-heading"><div><h2 id="dialog-title">${heading}</h2></div><button class="icon-button" data-action="close-dialog" aria-label="Luk dialog">${icon('close')}</button></header><p class="dialog-description">${description}</p>${body}`;
+  modal.showModal();
+}
+function closeDialog() { $('#dialog').close(); }
+$('#dialog').addEventListener('close', () => { if (returnFocus?.isConnected) returnFocus.focus(); else $('[data-action="scoreboard"]')?.focus(); });
+$('#dialog').addEventListener('click', event => {
+  if (event.target !== $('#dialog')) return;
+  const bounds = $('#dialog').getBoundingClientRect();
+  if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) closeDialog();
+});
+function openScoreboard() {
+  const total = totals(state);
+  openDialog('scoreboard', 'Pointtavle', 'Ret point direkte i felterne. Et tomt felt betyder, at holdet endnu ikke har svaret.', `<div class="scoreboard-summary">${state.names.map((name, team) => `<div><span>${escape(name)}</span><strong data-total="${team}">${total[team]}</strong><small>point i alt</small></div>`).join('')}</div><div class="scoreboard-rounds">${Array.from({ length: 6 }, (_, r) => `<section class="scoreboard-round"><h3>Runde ${r + 1}<span>Spørgsmål ${r * 4 + 1}–${r * 4 + 4}</span></h3><table><thead><tr><th scope="col">Spørgsmål</th>${state.names.map(name => `<th scope="col">${escape(name)}</th>`).join('')}</tr></thead><tbody>${questions.slice(r * 4, r * 4 + 4).map((q, i) => `<tr><th scope="row"><span class="question-index">${number(r * 4 + i + 1)}</span>${escape(title(q))}</th>${[0, 1].map(team => `<td><input type="number" min="0" max="${q.maxPoints}" step="1" inputmode="numeric" data-score-question="${r * 4 + i}" data-score-team="${team}" value="${state.scores[r * 4 + i][team]?.points ?? ''}" placeholder="—" aria-label="${escape(state.names[team])}, spørgsmål ${r * 4 + i + 1}"></td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr><th scope="row">Rundens point</th>${totals(state, r).map((v, team) => `<td data-round-total="${r}-${team}">${v}</td>`).join('')}</tr></tfoot></table></section>`).join('')}</div><div class="dialog-actions"><button class="button" data-action="close-dialog">Tilbage til spillet</button></div>`, true);
+}
+function openRules() {
+  openDialog('rules', 'Sådan spiller I', 'Samme spørgsmål. To hold. Færrest point vinder.', `<div class="rules-steps"><div><span>01</span><p><strong>Tænk ud over det oplagte</strong>100 personer har besvaret spørgsmål med flere rigtige svar. Find et korrekt svar, som færrest personer har nævnt.</p></div><div><span>02</span><p><strong>Afslør jeres point</strong>Værten vælger holdets svar og afslører pointene. Et forkert svar giver 100 point. Et nulpointssvar er det bedste svar.</p></div><div><span>03</span><p><strong>Spil jer gennem aftenen</strong>Der er 6 runder med 4 spørgsmål. Holdet med færrest point samlet vinder. Pointtavlen viser også resultatet for hver runde.</p></div></div><details class="party-rules"><summary>Festregler fra den oprindelige quiz</summary><ul><li>Taberholdet i hver runde drikker én genstand sammen.</li><li>På det samlede taberhold drikker hver deltager én genstand.</li><li>Ved forkert svar tager hver deltager på holdet ét shot.</li><li>Ved nulpointssvar tager hver deltager på modstanderholdet ét shot.</li></ul></details><p class="source-note">Spørgsmål og point er bevaret fra din nytårsquiz fra 2025. Originalen angiver Jo færre jo bedres Facebookside som kilde. Spørgsmålenes oprindelige årstal og afgrænsninger gælder stadig.</p><div class="dialog-actions"><button class="button primary" data-action="close-dialog">Lad os spille${icon('arrow')}</button></div>`);
+}
+function openSettings() {
+  openDialog('settings', 'Indstillinger', 'Vælg holdnavne, tempo og udseende.', `<form id="settings-form"><label class="field-label" for="theme">Udseende</label><select name="theme" id="theme"><option value="dark">Mørkt</option><option value="light" ${document.documentElement.dataset.theme === 'light' ? 'selected' : ''}>Lyst</option></select><div class="name-inputs">${state.names.map((name, team) => `<label for="name-${team}">Hold ${team + 1}<input id="name-${team}" name="name${team}" value="${escape(name)}" maxlength="28" required autocomplete="off"></label>`).join('')}</div><label class="field-label" for="duration">Tid fra 100 til 0 point</label><select id="duration" name="duration">${[2, 4, 8].map(n => `<option value="${n}" ${state.duration === n ? 'selected' : ''}>${n} sekunder${n === 8 ? ' · den originale spænding' : n === 2 ? ' · hurtigt spil' : ' · et roligt tempo'}</option>`).join('')}</select><p class="field-hint">Høje pointtal stopper hurtigt. Lave pointtal tager længere tid, og tempoet falder mod 0. Du kan altid vælge “Vis point nu”. Reduceret bevægelse i systemindstillingerne springer animationen over.</p><div class="dialog-actions"><button type="button" class="button" data-action="close-dialog">Annuller</button><button type="submit" class="button primary">Gem indstillinger${icon('check')}</button></div></form><div class="settings-danger"><div><strong>Nyt spil</strong><p>Fjerner alle point og afslørede svar.</p></div><button class="button danger" data-action="reset-all">Nyt spil</button></div>`);
+}
+function confirmReset(all) {
+  if ($('#dialog').open) closeDialog();
+  openDialog(all ? 'reset-all' : 'reset-question', all ? 'Klar til et nyt spil?' : 'Prøv spørgsmålet igen?', all ? 'Alle point og afslørede svar nulstilles. Jeres holdnavne og tempo bevares.' : 'Begge holds point og afslørede svar fjernes for dette spørgsmål.', `<div class="dialog-actions"><button class="button" data-action="close-dialog" autofocus>Behold spillet</button><button class="button danger" data-action="confirm-reset" data-all="${all}">${all ? 'Start nyt spil' : 'Nulstil spørgsmål'}</button></div>`);
+}
+function openResult() {
+  const done = completed(state);
+  if (done < questions.length) {
+    openDialog('incomplete', 'Der er stadig svar i spil.', `${done} af 24 spørgsmål er færdige for begge hold. I kan se stillingen nu eller spille videre.`, '<div class="dialog-actions"><button class="button" data-action="close-dialog">Spil videre</button><button class="button primary" data-action="show-scoreboard">Se pointtavlen</button></div>');
+    return;
+  }
+  const total = totals(state);
+  const equal = total[0] === total[1];
+  const winner = total[0] < total[1] ? 0 : 1;
+  openDialog('result', equal ? 'Helt lige. Godt spillet!' : `${escape(state.names[winner])} vinder!`, '24 spørgsmål. Seks runder. Tak for en god quiz.', `<div class="winner-icon">${icon('trophy')}</div><div class="final-scores">${state.names.map((name, team) => `<div><span>${escape(name)}</span><strong>${total[team]}</strong><small>point</small></div>`).join('')}</div><div class="dialog-actions"><button class="button" data-action="close-dialog">Tilbage</button><button class="button primary" data-action="show-scoreboard">Hele pointtavlen${icon('arrow')}</button></div>`);
+}
+document.addEventListener('change', event => {
+  const target = event.target;
+  if (target.matches('select[data-team]')) {
+    const team = Number(target.dataset.team);
+    selected[team] = target.value;
+    $(`[data-action="reveal"][data-team="${team}"]`).disabled = busy() || !target.value;
+  }
+  if (target.matches('[data-score-question]')) {
+    if (!target.checkValidity()) { target.reportValidity(); return; }
+    const q = Number(target.dataset.scoreQuestion);
+    const team = Number(target.dataset.scoreTeam);
+    const result = target.value === '' ? null : { points: Number(target.value), answer: 'Manuelt justeret', kind: 'manual' };
+    commit(setScore(state, q, team, result));
+    totals(state).forEach((v, i) => { $(`[data-total="${i}"]`).textContent = v; });
+    for (let r = 0; r < 6; r++) totals(state, r).forEach((v, i) => { $(`[data-round-total="${r}-${i}"]`).textContent = v; });
+  }
+});
+document.addEventListener('submit', event => {
+  if (event.target.id !== 'settings-form') return;
+  event.preventDefault();
+  const form = new FormData(event.target);
+  const names = [0, 1].map(i => form.get(`name${i}`).trim().slice(0, 28) || `Hold ${i + 1}`);
+  closeDialog();
+  applyTheme(form.get('theme'));
+  try { storage?.setItem(themeKey, form.get('theme')); } catch { /* Keep the theme for this visit. */ }
+  commit({ ...state, names, duration: Number(form.get('duration')) });
+  notify(saved ? 'Indstillingerne er gemt' : 'Indstillingerne gælder, mens siden er åben');
+});
+document.addEventListener('click', async event => {
+  const button = event.target.closest('[data-action]');
+  if (!button || button.disabled) return;
+  event.preventDefault();
+  const action = button.dataset.action;
+  const team = Number(button.dataset.team);
+  if (action === 'menu') {
+    setMenu(!expanded);
+    if (mobile.matches) $(expanded ? '.menu-toggle' : '.mobile-menu').focus();
+    return;
+  }
+  if (mobile.matches && expanded && button.closest('.sidebar')) {
+    setMenu(false);
+    $('.mobile-menu').focus();
+  }
+  if (busy() && !['skip', 'fullscreen', 'rules', 'close-dialog'].includes(action)) return;
+  switch (action) {
+    case 'home': navigate(0); break;
+    case 'round': navigate(Number(button.dataset.round) * 4); break;
+    case 'question': navigate(Number(button.dataset.index)); break;
+    case 'previous': navigate(state.current - 1); break;
+    case 'next': state.current === questions.length - 1 ? openResult() : navigate(state.current + 1); break;
+    case 'reveal': reveal(team); break;
+    case 'wrong': reveal(team, true); break;
+    case 'skip': finish(); break;
+    case 'scoreboard': openScoreboard(); break;
+    case 'show-scoreboard': closeDialog(); openScoreboard(); break;
+    case 'rules': openRules(); break;
+    case 'settings': openSettings(); break;
+    case 'close-dialog': closeDialog(); break;
+    case 'undo': if (previous) { const next = previous; previous = null; commit(next, false); selected = ['', '']; render(); notify('Seneste ændring er fortrudt'); } break;
+    case 'reset-question': confirmReset(false); break;
+    case 'reset-all': confirmReset(true); break;
+    case 'confirm-reset': {
+      const all = button.dataset.all === 'true';
+      const next = all ? { ...freshGame(), names: state.names, duration: state.duration } : structuredClone(state);
+      if (!all) { next.scores[state.current] = [null, null]; next.revealed[state.current] = []; next.lastTeam[state.current] = null; }
+      selected = ['', '']; closeDialog(); commit(next); notify(all ? 'Klar til en ny quiz' : 'Spørgsmålet er nulstillet'); break;
+    }
+    case 'fullscreen':
+      try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); }
+      catch { notify('Browseren kunne ikke åbne fuldskærm. Prøv F11.'); } break;
+  }
+});
+window.addEventListener('beforeunload', event => { if (busy()) { event.preventDefault(); event.returnValue = ''; } });
+reduced.addEventListener('change', () => { if (reduced.matches) finish(); });
+render();
+
+</script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+    <div id="toast" class="toast" role="status"></div>
+    <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+    <noscript>Slå JavaScript til i browseren for at spille quizzen.</noscript>
+  </body>
+</html>
