@@ -2,9 +2,13 @@
 
 Quiz for to hold med 24 spørgsmål fordelt på seks runder. Færrest point vinder. Programmet har animeret pointafsløring, en pointtavle og automatisk gemning i browseren.
 
-## Spil uden installation
+## Spil online
 
-[Hent quizzen som én HTML-fil](https://github.com/morten112/jo-faerre-jo-bedre/raw/refs/heads/main/jo-faerre-jo-bedre.html), mens du er logget ind på GitHub med adgang til det private projekt. Åbn den hentede fil i Chrome eller Edge. Den indeholder alle spørgsmål, svar og point og kan bruges offline.
+[Åbn Jo færre jo bedre](https://morten112.github.io/jo-faerre-jo-bedre/) i browseren. Værten styrer begge hold fra den samme skærm. Hver browser gemmer sit eget spil.
+
+## Spil offline
+
+[Hent quizzen som én HTML-fil](https://github.com/morten112/jo-faerre-jo-bedre/raw/refs/heads/main/jo-faerre-jo-bedre.html), og åbn den hentede fil i Chrome eller Edge. Den indeholder alle spørgsmål, svar og point og kan bruges offline.
 
 Gemte spil følger den browser og adresse, du spiller på. De flyttes ikke mellem computere eller mellem den hentede fil og den lokale server.
 
@@ -31,11 +35,11 @@ Du kan også finde startopgaven ved at trykke **Ctrl+Shift+P**, skrive **Tasks: 
 Åbn **Terminal → New Terminal** i VS Code. Kopiér følgende ind i PowerShell, og tryk Enter:
 
 ```powershell
-cd "C:\Users\morte\my-dashboard\projekter\jo-faerre-jo-bedre"
+cd "$HOME\my-dashboard\projekter\jo-faerre-jo-bedre"
 npm.cmd run dev
 ```
 
-Den første kommando vælger projektmappen. Den anden starter serveren. Den fulde sti gør, at kommandoerne virker, uanset hvilken mappe terminalen starter i på denne computer.
+Den første kommando vælger projektmappen. Tilpas stien, hvis du har gemt projektet et andet sted. Den anden starter serveren.
 
 Åbn derefter **http://127.0.0.1:5175** i browseren.
 
